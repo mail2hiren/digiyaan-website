@@ -1,306 +1,709 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DigiYaan - AI-Powered Solutions for Real-World Impact</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigiYaan Technologies</title>
+<meta name="description" content="DigiYaan is a boutique technology firm for commodity trading. We develop, test, support and modernise CTRM platforms, with AI built into how we work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..650;1,9..144,300..500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DigiYaan Technologies: CTRM engineering for commodity trading">
+<meta property="og:description" content="A boutique technology firm for commodity trading. We develop, test, support and modernise CTRM platforms, with AI built into how we work.">
+<meta property="og:url" content="https://www.digiyaan.com/">
+<meta name="twitter:card" content="summary">
+<style>
+/* Layout: dark trading-floor hero with a live CTRM flow, then light editorial sections; burgundy brand, rose for energy, gold for AI moments. */
+:root{
+  --ink:#14080E; --night:#1F0B16; --plum:#2C0F1F; --burg:#7D0A37; --wine:#5A0727;
+  --rose:#E2457E; --rose-soft:#F6C8D8; --gold:#F2B35B;
+  --paper:#FFFFFF; --blush:#FBF3F6; --line:#EEDFE5; --text:#1C1519; --muted:#6B5A62;
+  --on-dark:#FFF7FA; --on-dark-muted:#D9B6C4;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Manrope", "Helvetica Neue", Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r:18px; --max:1180px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
+a{color:inherit}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:420;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.2vw,52px);line-height:1.06}
+h3{font-size:22px;line-height:1.2;font-weight:460}
+p{margin:0}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--burg);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:12px;background:
+  radial-gradient(circle at 6px 6px, transparent 4.2px, currentColor 4.3px 5.2px, transparent 5.3px),
+  radial-gradient(circle at 16px 6px, currentColor 5.2px, transparent 5.3px)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:62ch}
+section{position:relative}
+.sec{padding-block:clamp(72px,10vw,128px)}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(20,8,14,.72);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.nav img{height:26px;width:auto;display:block}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--on-dark-muted);text-decoration:none;font-size:14.5px;font-weight:500;transition:color .2s}
+.nav ul a:hover{color:var(--on-dark)}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:13px 22px;font:600 15px/1 var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .25s, box-shadow .25s, background .25s}
+.btn-rose{background:linear-gradient(135deg,var(--rose),#C22E66);color:#fff;box-shadow:0 10px 30px -10px rgba(226,69,126,.8)}
+.btn-rose:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(226,69,126,.95)}
+.btn-ghost{color:var(--on-dark);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);transform:translateY(-2px)}
+.btn .arr{transition:transform .25s}
+.btn:hover .arr{transform:translateX(4px)}
+.nav .btn{padding:10px 18px;font-size:14px}
+@media (max-width:880px){.nav ul{display:none}}
+
+/* ---------- Hero ---------- */
+.hero{background:radial-gradient(1200px 600px at 78% 10%, rgba(226,69,126,.22), transparent 60%),radial-gradient(900px 500px at 10% 90%, rgba(125,10,55,.55), transparent 60%),linear-gradient(180deg,var(--ink),var(--night));color:var(--on-dark);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:48px;align-items:center;padding-block:72px 40px}
+.hero h1{font-size:clamp(40px,5.6vw,74px);line-height:1.0;font-weight:380}
+.hero h1 em{font-style:italic;color:var(--rose-soft);font-weight:330}
+.hero .eyebrow{color:var(--rose-soft)}
+.hero .lead{color:var(--on-dark-muted);margin-top:22px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.hero-viz{position:relative;min-width:0;aspect-ratio:1/0.95;max-width:100%;perspective:1400px}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);border-radius:18px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 30px 70px -30px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.12);color:var(--on-dark);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.bob{animation:bob 7s ease-in-out infinite}
+.bob.d2{animation-delay:-2.3s}.bob.d3{animation-delay:-4.6s}
+@keyframes bob{50%{translate:0 -8px}}
+.g-head{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);font:500 11px/1 var(--mono);color:var(--on-dark-muted)}
+.g-head i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.g-head i:first-child{background:#FF6B8B}
+.g-head b{font-weight:500;color:var(--on-dark);margin-left:6px}
+.g-head em{margin-left:auto;font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:10px}
+.m-main{left:0;top:16%;width:88%}
+.rail{position:relative;padding:16px 14px 8px}
+.rail .labels{display:grid;grid-template-columns:repeat(5,1fr);font:500 10.5px/1 var(--mono);color:var(--on-dark-muted);text-align:center}
+.rail .line{position:relative;height:2px;margin:14px 10% 4px;background:rgba(255,255,255,.12);border-radius:2px}
+.rail .line::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--rose),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:sweep 3.2s linear infinite}
+@keyframes sweep{from{background-position:-40% 0}to{background-position:140% 0}}
+.rail .dots{position:absolute;left:10%;right:10%;top:-4px;display:flex;justify-content:space-between}
+.rail .dots span{width:10px;height:10px;border-radius:50%;background:var(--burg);box-shadow:0 0 0 2px var(--rose)}
+.lanes{position:relative;padding:6px 14px 16px;display:grid;gap:8px}
+.lane{position:relative;height:30px;border-radius:10px;background:rgba(255,255,255,.035)}
+.chip{position:absolute;top:3px;left:0;height:24px;display:flex;align-items:center;gap:7px;padding:0 10px 0 8px;border-radius:999px;background:rgba(20,8,14,.85);border:1px solid rgba(255,255,255,.14);font:500 10.5px/1 var(--mono);color:var(--on-dark);white-space:nowrap;transition:background .35s,border-color .35s,box-shadow .35s;will-change:transform}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#F6C8D8)}
+.chip .st{color:var(--on-dark-muted)}
+.chip.br{border-color:#FF6B8B;box-shadow:0 0 0 4px rgba(255,107,139,.18);background:rgba(90,7,39,.95)}
+.chip.br::before{background:#FF6B8B}
+.chip.ai{border-color:var(--rose-soft);box-shadow:0 0 0 4px rgba(246,200,216,.18)}
+.chip.ok{border-color:#8FE3B5}
+.chip.ok::before{background:#8FE3B5}
+.m-ai{right:0;top:0;width:58%}
+.ai-row{display:flex;gap:12px;align-items:center;padding:14px}
+.desk-ico{position:relative;width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--rose),var(--burg));box-shadow:0 8px 20px -8px rgba(226,69,126,.8)}
+.desk-ico svg{width:22px;height:22px}
+.desk-ico i{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#8FE3B5;border:2px solid #2C0F1F;animation:pulse2 2s ease-out infinite}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 rgba(143,227,181,.6)}100%{box-shadow:0 0 0 8px rgba(143,227,181,0)}}
+.orb2{position:relative;width:38px;height:38px;flex:none}
+.orb2 i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(242,179,91,.55);border-top-color:transparent;animation:spin 3.4s linear infinite}
+.orb2 i:nth-child(2){inset:6px;border-color:rgba(242,179,91,.8);border-right-color:transparent;animation-duration:2.2s;animation-direction:reverse}
+.orb2 b{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE1A8,var(--gold));box-shadow:0 0 18px rgba(242,179,91,.8)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-txt{min-width:0}
+.ai-txt small{display:block;font:500 10px/1 var(--mono);color:var(--rose-soft);letter-spacing:.08em;text-transform:uppercase}
+.ai-txt span{display:block;margin-top:7px;font:500 13px/1.35 var(--body);color:var(--on-dark)}
+.typing{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle}
+.typing i{width:4px;height:4px;border-radius:50%;background:var(--on-dark-muted);animation:tdot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{30%{transform:translateY(-3px);opacity:1}0%,60%,100%{opacity:.4}}
+.m-recon{right:4%;bottom:0;width:52%}
+.recon{padding:10px 14px 14px;display:grid;gap:8px}
+.recon div{display:flex;align-items:center;justify-content:space-between;font:500 12px/1 var(--body);color:var(--on-dark);padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04)}
+.recon .s{width:16px;height:16px;border-radius:50%;display:grid;place-items:center}
+.recon .s.run{border:2px solid rgba(255,255,255,.2);border-top-color:var(--rose);animation:spin .9s linear infinite}
+.recon .s.done{background:#8FE3B5}
+.recon .s.done::after{content:"";width:6px;height:3px;border-left:2px solid #14080E;border-bottom:2px solid #14080E;transform:translateY(-1px) rotate(-45deg)}
+.recon .s.wait{border:2px dashed rgba(255,255,255,.2)}
+@media (max-width:620px){.hero-viz{aspect-ratio:auto;display:grid;gap:14px;perspective:none}.glass{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%}.m-ai{order:-1}.m-recon{width:100%}.chip{font-size:9.5px;padding:0 8px 0 6px}.chip .st{display:none}}
+.hero-strip{border-top:1px solid rgba(255,255,255,.08);overflow:hidden;padding-block:18px;position:relative}
+.marquee{display:flex;gap:44px;width:max-content;animation:marq 38s linear infinite;font:500 14px/1 var(--mono);color:var(--on-dark-muted);letter-spacing:.03em}
+.marquee span{display:inline-flex;align-items:center;gap:44px;white-space:nowrap}
+.marquee span::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--rose)}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-block:48px 28px}.hero-viz{aspect-ratio:1/0.8}}
+
+/* ---------- Promise band ---------- */
+.promise{background:var(--paper)}
+.promise .wrap.top{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:end}
+.promise h2 em{font-style:italic;color:var(--burg)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+.pillar{padding-top:20px;border-top:2px solid var(--burg)}
+.pillar h3{font-size:20px}
+.pillar p{color:var(--muted);margin-top:8px;font-size:15px}
+@media (max-width:900px){.promise .wrap.top{grid-template-columns:1fr;gap:24px}.pillars{grid-template-columns:1fr}}
+
+/* ---------- Services ---------- */
+.services{background:var(--blush)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:48px}
+.sec-head .lead{max-width:46ch}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{position:relative;background:var(--paper);border-radius:var(--r);padding:30px 28px 28px;overflow:hidden;isolation:isolate;transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;box-shadow:0 1px 0 var(--line)}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%), rgba(226,69,126,.14), transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 26px 50px -28px rgba(90,7,39,.45)}
+.card:hover::before{opacity:1}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin-bottom:22px;color:var(--burg);background:linear-gradient(145deg,#FFFFFF,var(--blush));box-shadow:inset 0 0 0 1px var(--line),0 8px 18px -12px rgba(90,7,39,.5);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.ico svg{width:26px;height:26px}
+.card:hover .ico{transform:rotate(-6deg) scale(1.06)}
+.card.feature .ico{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.card:nth-child(6) .ico{color:#9A5A00;background:linear-gradient(145deg,#FFF6E6,#FCE7C4);box-shadow:inset 0 0 0 1px #F6DDB0,0 8px 18px -12px rgba(154,90,0,.5)}
+.card h3{font-size:22px}
+.card p{color:var(--muted);margin-top:10px;font-size:15px}
+.card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.tag{font:500 11.5px/1 var(--mono);padding:7px 10px;border-radius:999px;background:var(--blush);color:var(--wine)}
+.card.feature{background:linear-gradient(160deg,var(--burg),var(--wine));color:var(--on-dark)}
+.card.feature p{color:var(--rose-soft)}
+.card.feature .tag{background:rgba(255,255,255,.12);color:var(--on-dark)}
+.card.feature::before{background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.14), transparent 45%)}
+@media (max-width:980px){.grid6{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.grid6{grid-template-columns:1fr}}
+
+/* ---------- Lifecycle ---------- */
+.life{background:var(--paper)}
+.stages{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:56px}
+.track{position:absolute;left:10%;right:10%;top:31px;height:2px;background:var(--line);overflow:hidden}
+.track i{position:absolute;inset:0;background:linear-gradient(90deg,var(--burg),var(--rose));transform-origin:left;transform:scaleX(var(--p,0));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.stage{position:relative;text-align:center;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.stage .node{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--paper);border:2px solid var(--line);font:500 22px/1 var(--display);color:var(--muted);transition:all .35s;position:relative}
+.stage .node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--rose);opacity:0;transform:scale(.8);transition:all .35s}
+.stage.on .node{border-color:var(--burg);background:var(--burg);color:#fff}
+.stage.on .node::after{opacity:.45;transform:scale(1);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.stage .nm{display:block;margin-top:16px;font:500 17px/1.25 var(--display)}
+.panel{margin-top:44px;display:grid;grid-template-columns:1fr 1.3fr;gap:40px;background:var(--blush);border-radius:var(--r);padding:36px 40px;min-height:220px}
+.panel h3{font-size:30px}
+.panel .kicker{font:500 12px/1 var(--mono);color:var(--burg);letter-spacing:.06em;margin-bottom:12px}
+.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.panel li{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.panel li:last-child{border-bottom:0}
+.panel li b{font:600 12px/1.3 var(--mono);color:var(--burg);text-transform:uppercase;letter-spacing:.05em}
+.panel li span{color:var(--text)}
+.panel-body{min-width:0}
+.fade-swap{animation:swap .5s ease}
+@keyframes swap{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:820px){.stages{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.stage .node{width:46px;height:46px;font-size:17px}.track{top:22px}.stage .nm{font-size:13px}.panel{grid-template-columns:1fr;padding:26px 22px}.panel li{grid-template-columns:1fr;gap:4px}}
+
+/* ---------- AI ---------- */
+.ai{background:radial-gradient(800px 500px at 85% 20%, rgba(242,179,91,.14), transparent 60%),linear-gradient(180deg,var(--night),var(--ink));color:var(--on-dark);overflow:hidden}
+.ai .eyebrow{color:var(--gold)}
+.ai h2 em{font-style:italic;color:var(--gold)}
+.ai .lead{color:var(--on-dark-muted)}
+.ai-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.ai-points{display:grid;gap:18px;margin-top:34px}
+.ai-points div{display:grid;grid-template-columns:28px 1fr;gap:14px}
+.ai-points i{width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:9px;box-shadow:0 0 0 6px rgba(242,179,91,.14)}
+.ai-points b{display:block;font:500 19px/1.3 var(--display)}
+.ai-points span{color:var(--on-dark-muted);font-size:15px}
+.console{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.8);min-width:0}
+.console-top{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08);font:500 12px/1 var(--mono);color:var(--on-dark-muted)}
+.console-top i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.console-top i:first-child{background:var(--rose)}
+.console-top em{margin-left:auto;font-style:normal;color:var(--gold)}
+.log{padding:16px;min-height:388px;display:grid;align-content:start;gap:10px}
+.log div + div{margin-top:6px}
+.log .ev{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);opacity:0;transform:translateY(6px);animation:in .45s cubic-bezier(.2,.7,.2,1) forwards}
+.ev .who{font:600 10px/1 var(--mono);letter-spacing:.06em;padding:6px 8px;border-radius:7px;text-transform:uppercase;white-space:nowrap}
+.ev .who.n{background:rgba(255,255,255,.1);color:var(--on-dark)}
+.ev .who.a{background:rgba(242,179,91,.16);color:var(--gold)}
+.ev .who.e{background:rgba(226,69,126,.18);color:var(--rose-soft)}
+.ev .who.ok{background:rgba(143,227,181,.16);color:#8FE3B5}
+.ev p{font:500 13.5px/1.45 var(--body);color:var(--on-dark)}
+.ev .tm{font:500 11px/1 var(--mono);color:rgba(255,255,255,.38);padding-top:4px}
+.conf{margin-top:8px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.conf i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#FFE1A8);animation:conf 1s .2s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes conf{to{width:var(--w)}}
+@keyframes in{to{opacity:1;transform:none}}
+
+.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:72px}
+.plat{border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:26px;background:rgba(255,255,255,.03);transition:transform .3s,border-color .3s,background .3s}
+.plat:hover{transform:translateY(-5px);border-color:rgba(242,179,91,.5);background:rgba(255,255,255,.06)}
+.plat .k{font:500 11.5px/1 var(--mono);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.plat h3{margin-top:14px;font-size:24px}
+.plat p{margin-top:10px;color:var(--on-dark-muted);font-size:15px}
+@media (max-width:900px){.ai-grid{grid-template-columns:1fr}.platforms{grid-template-columns:1fr}}
+
+/* ---------- Proof ---------- */
+.proof{background:var(--paper)}
+.proof-card{display:grid;grid-template-columns:1.25fr 1fr;border-radius:28px;overflow:hidden;background:var(--blush)}
+.proof-main{padding:48px}
+.proof-main .kicker{font:500 12px/1 var(--mono);color:var(--burg);letter-spacing:.06em}
+.proof-main h2{font-size:clamp(28px,3.4vw,42px);margin-top:16px}
+.scope{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.scope span{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14px}
+.proof-main .note{margin-top:24px;color:var(--muted);font-size:14.5px;font-style:italic}
+.proof-side{background:linear-gradient(160deg,var(--burg),var(--wine));color:var(--on-dark);padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative;overflow:hidden}
+.proof-side .big{font:300 clamp(72px,9vw,120px)/0.9 var(--display);letter-spacing:-.03em}
+.proof-side p{color:var(--rose-soft)}
+.orb{position:absolute;right:-90px;bottom:-90px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+.orb.b{right:-10px;bottom:-130px;background:rgba(255,255,255,.05)}
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
+.acc div{border-top:2px solid var(--burg);padding-top:16px}
+.acc b{display:block;font:500 18px/1.25 var(--display)}
+.acc span{display:block;color:var(--muted);font-size:14.5px;margin-top:6px}
+@media (max-width:900px){.proof-card{grid-template-columns:1fr}.proof-main,.proof-side{padding:30px 24px}.acc{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.acc{grid-template-columns:1fr}}
+
+/* ---------- Engage ---------- */
+.engage{background:var(--blush)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px;counter-reset:s}
+.step{background:var(--paper);border-radius:var(--r);padding:28px 24px;position:relative;overflow:hidden}
+.step .no{font:500 13px/1 var(--mono);color:var(--burg)}
+.step h3{margin-top:18px}
+.step p{color:var(--muted);font-size:15px;margin-top:8px}
+.step .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--line)}
+.step .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--burg),var(--rose))}
+.steps.run .step .bar i{animation:fill 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.steps.run .step:nth-child(2) .bar i{animation-delay:.35s}
+.steps.run .step:nth-child(3) .bar i{animation-delay:.7s}
+.steps.run .step:nth-child(4) .bar i{animation-delay:1.05s}
+@keyframes fill{to{width:100%}}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* ---------- Contact ---------- */
+.contact{background:radial-gradient(700px 400px at 90% 0%, rgba(226,69,126,.35), transparent 60%),linear-gradient(140deg,var(--burg),var(--wine) 60%,var(--plum));color:var(--on-dark);overflow:hidden}
+.contact .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center;position:relative;z-index:1}
+.contact h2{font-size:clamp(34px,4.6vw,60px)}
+.contact h2 em{font-style:italic;color:var(--rose-soft)}
+.contact .lead{color:var(--rose-soft);margin-top:18px}
+.cbox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:30px;backdrop-filter:blur(6px)}
+.cbox .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12);flex-wrap:wrap}
+.cbox .row:last-child{border-bottom:0}
+.cbox small{display:block;font:500 11.5px/1 var(--mono);color:var(--rose-soft);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.cbox .val{font:420 22px/1.2 var(--display);user-select:all}
+.copy{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px/1 var(--body);cursor:pointer;transition:background .2s}
+.copy:hover{background:rgba(255,255,255,.24)}
+.rings{position:absolute;inset:0;pointer-events:none}
+.rings i{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+.rings i:nth-child(1){width:520px;height:520px;left:-200px;top:-180px;animation:drift 18s ease-in-out infinite}
+.rings i:nth-child(2){width:520px;height:520px;left:60px;top:-180px;background:rgba(255,255,255,.035);animation:drift 18s ease-in-out infinite reverse}
+@keyframes drift{50%{transform:translate(30px,24px)}}
+@media (max-width:900px){.contact .wrap{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:var(--on-dark-muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-block:28px}
+footer img{height:22px;width:auto;display:block}
+footer .li{color:var(--on-dark);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:2px}
+footer .li:hover{border-color:var(--rose)}
+
+/* ---------- Reveal (only below-the-fold elements start hidden) ---------- */
+.pre{opacity:0;transform:translateY(26px)}
+.rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .pre{opacity:1;transform:none}
+  .log .ev{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
-    <header class="navbar">
-        <div class="container">
-            <div class="logo">
-                <img src="./assets/digiyaan_logo.jpeg" alt="DigiYaan Logo">
-            </div>
-            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
-                &#9776; <!-- Hamburger icon -->
-            </button>
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#solutions">Solutions</a></li>
-                    <li><a href="#about">About Us</a></li>
-                    <li><a href="#success">Success Snapshots</a></li>
-                    <li><a href="#how-it-works">How It Works</a></li>
-                    <li><a href="#pricing">Pricing Models</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </nav>
+
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" aria-label="DigiYaan home"><img src="data:image/png;base64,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" alt="DigiYaan"></a>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#lifecycle">Lifecycle</a></li>
+      <li><a href="#ai">AI</a></li>
+      <li><a href="#proof">Proof</a></li>
+    </ul>
+    <a class="btn btn-rose" href="#contact">Talk to us <span class="arr">→</span></a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">CTRM engineering · AI-powered delivery</span>
+      <h1 style="margin-top:22px">Your trading platform, built and run by people who <em>understand trading.</em></h1>
+      <p class="lead">DigiYaan is a boutique technology firm for commodity trading. We develop, test, support and modernise CTRM platforms, with AI built into how we work.</p>
+      <div class="ctas">
+        <a class="btn btn-rose" href="#contact">Talk to a CTRM specialist <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#services">See what we do</a>
+      </div>
+    </div>
+    <div class="hero-viz" id="viz" aria-label="Illustration: trades moving through a CTRM platform while the DigiYaan support desk resolves a settlement break">
+      <div class="glass m-main bob" data-depth="10">
+        <div class="g-head"><i></i><i></i><i></i><b>CTRM · Trade lifecycle</b><em>illustration</em></div>
+        <div class="rail">
+          <div class="labels"><span>Capture</span><span>Risk</span><span>Logistics</span><span>Settle</span><span>P&amp;L</span></div>
+          <div class="line"><div class="dots"><span></span><span></span><span></span><span></span><span></span></div></div>
         </div>
-    </header>
+        <div class="lanes" id="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
+      </div>
+      <div class="glass m-ai bob d2" data-depth="22">
+        <div class="ai-row"><div class="desk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg><i></i></div><div class="ai-txt"><small>DigiYaan support desk</small><span id="aimsg">Desk is clear. Queue under watch<span class="typing"><i></i><i></i><i></i></span></span></div></div>
+      </div>
+      <div class="glass m-recon bob d3" data-depth="16">
+        <div class="g-head"><b style="margin-left:0">Month-end reconciliation</b></div>
+        <div class="recon" id="recon"><div>Positions<span class="s wait"></span></div><div>Invoices<span class="s wait"></span></div><div>P&amp;L<span class="s wait"></span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-strip" aria-hidden="true">
+    <div class="marquee" id="marq">
+      <span>CTRM development</span><span>Symphony CTRM</span><span>Interfaces and integrations</span><span>Functional L2 support</span><span>Test automation</span><span>Data and analytics</span><span>DevOps and cloud</span><span>AI for CTRM operations</span><span>Month-end support</span><span>Upgrades and migrations</span>
+    </div>
+  </div>
+</section>
 
-    <main>
-        <!-- Home Section -->
-        <section id="home" class="hero-section">
-            <div class="container">
-                <h1>AI-Powered Solutions for Real-World Impact</h1>
-                <p>Custom-built Generative AI platforms that drive measurable outcomes for your enterprise, deployed on your terms.</p>
-                <div class="cta-buttons">
-                    <a href="#contact" class="button primary">Request a Demo</a>
-                    <a href="#contact" class="button secondary">Talk to Us</a>
-                </div>
-            </div>
-        </section>
+<!-- PROMISE -->
+<section class="promise sec">
+  <div class="wrap top">
+    <div>
+      <span class="eyebrow">Customer first</span>
+      <h2 style="margin-top:18px">Your priorities become <em>our priorities.</em></h2>
+    </div>
+    <p class="lead">We are a boutique firm by design. You work with experienced people who understand your desk, sit inside your team and answer for the outcome.</p>
+  </div>
+  <div class="wrap">
+    <div class="pillars">
+      <div class="pillar rvx"><h3>Domain first</h3><p>We start from the trade lifecycle, not the ticket queue. Every engineer learns how your desk works.</p></div>
+      <div class="pillar rvx"><h3>Senior and reachable</h3><p>Experienced people on your work, with no layers between you and the team doing it.</p></div>
+      <div class="pillar rvx"><h3>Accountable</h3><p>One owner for results. Clear status, honest timelines and fixes that stay fixed.</p></div>
+    </div>
+  </div>
+</section>
 
-        <!-- Solutions Overview -->
-        <section class="solutions-overview">
-            <div class="container">
-                <h2>Transforming Industries with Custom AI</h2>
-                <p>DigiYaan crafts bespoke AI solutions that transform challenges into opportunities across diverse industries. We don't just build technology; we engineer tangible results.</p>
-                <div class="solution-cards">
-                    <div class="card">
-                        <h3>Healthcare</h3>
-                        <p>Streamline operations and enhance patient care with Ambient AI and Hospital MIS, reducing administrative burden and improving data accuracy.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Manufacturing</h3>
-                        <p>Optimize inventory and supply chains with Inventory Intelligence, minimizing waste and maximizing efficiency.</p>
-                    </div>
-                    <div class="card">
-                        <h3>ESG</h3>
-                        <p>Ensure data integrity and compliance with AI-powered data validation, building trust and transparency.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Legal</h3>
-                        <p>Empower legal professionals with AI Legal Advisor for rapid contract analysis, accelerating review processes and mitigating risks.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Cybersecurity</h3>
-                        <p>Fortify defenses with GenAI-based Threat Detection, proactively identifying and neutralizing sophisticated cyber threats.</p>
-                    </div>
-                    <div class="card">
-                        <h3>HR</h3>
-                        <p>Revolutionize talent management with AI skill matching and augmentation, optimizing workforce potential and accelerating recruitment.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+<!-- SERVICES -->
+<section class="services sec" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow">What we do</span><h2 style="margin-top:18px">One focus. The full CTRM stack.</h2></div>
+      <p class="lead">From new features to month-end, we cover the work that keeps a commodity trading platform accurate, fast and ready for change.</p>
+    </div>
+    <div class="grid6">
+      <article class="card feature rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/></svg></span>
+        <h3>CTRM development</h3>
+        <p>New features, screens, workflows and interfaces for your CTRM, built by developers who know the trade lifecycle.</p>
+        <div class="tags"><span class="tag">Symphony CTRM</span><span class="tag">Integrations</span><span class="tag">Upgrades</span></div>
+      </article>
+      <article class="card rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><line x1="5.6" y1="5.6" x2="9.4" y2="9.4"/><line x1="14.6" y1="14.6" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="14.6" y2="9.4"/><line x1="9.4" y1="14.6" x2="5.6" y2="18.4"/></svg></span>
+        <h3>Functional L2 support</h3>
+        <p>Trade and position issues, P&amp;L and reconciliation breaks, interfaces and month-end, handled by people who speak your desk's language.</p>
+        <div class="tags"><span class="tag">Triage</span><span class="tag">Month-end</span><span class="tag">Runbooks</span></div>
+      </article>
+      <article class="card rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.6-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.8-7.5-9.4V6z"/><polyline points="8.6 12.2 11 14.6 15.6 9.8"/></svg></span>
+        <h3>Testing and test automation</h3>
+        <p>Regression packs and automated suites, so every release and upgrade goes live without surprises on the desk.</p>
+        <div class="tags"><span class="tag">Regression</span><span class="tag">Automation</span><span class="tag">UAT</span></div>
+      </article>
+      <article class="card rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5.5" y="12" width="3" height="5.5" rx=".8"/><rect x="10.5" y="8" width="3" height="9.5" rx=".8"/><rect x="15.5" y="4.5" width="3" height="13" rx=".8"/></svg></span>
+        <h3>Data and analytics</h3>
+        <p>Clean trade, position and P&amp;L data, with reporting and dashboards the desk, risk and finance teams trust.</p>
+        <div class="tags"><span class="tag">P&amp;L</span><span class="tag">Positions</span><span class="tag">Dashboards</span></div>
+      </article>
+      <article class="card rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8.5a3.5 3.5 0 1 0 0 7c2.2 0 3.3-1.6 5-3.5s2.8-3.5 5-3.5a3.5 3.5 0 1 1 0 7c-2.2 0-3.3-1.6-5-3.5S9.2 8.5 7 8.5z"/></svg></span>
+        <h3>DevOps and cloud</h3>
+        <p>Release pipelines, environment management and cloud hosting for CTRM and the interfaces around it.</p>
+        <div class="tags"><span class="tag">CI/CD</span><span class="tag">Environments</span><span class="tag">Cloud</span></div>
+      </article>
+      <article class="card rvx">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.7 4.8L17.5 10l-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+        <h3>AI for CTRM operations</h3>
+        <p>We design and build AI into your support and data: smarter triage, runbook search and ticket-trend insight, with your people in control.</p>
+        <div class="tags"><span class="tag">Triage</span><span class="tag">Ticket trends</span><span class="tag">Knowledge</span></div>
+      </article>
+    </div>
+  </div>
+</section>
 
-        <!-- What Makes Us Different -->
-        <section class="differentiators">
-            <div class="container">
-                <h2>What Makes DigiYaan Different</h2>
-                <p>At DigiYaan, we believe in AI that works for <em>you</em>. Our approach is distinct:</p>
-                <div class="feature-cards">
-                    <div class="card">
-                        <h3>Customized AI, Not Off-the-Shelf SaaS</h3>
-                        <p>We don't sell generic software. We architect and build unique GenAI platforms tailored precisely to your specific business needs and challenges.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Outcome-Focused & Fast Delivery</h3>
-                        <p>Our agile methodology ensures rapid development and deployment of solutions that deliver measurable business outcomes, quickly.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Flexible Deployment</h3>
-                        <p>Whether you prefer the security of on-premise infrastructure or the scalability of cloud environments, our solutions integrate seamlessly into your existing ecosystem.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+<!-- LIFECYCLE -->
+<section class="life sec" id="lifecycle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow">Across your trading lifecycle</span><h2 style="margin-top:18px">Wherever a trade goes, we know the ground.</h2></div>
+      <p class="lead">Select a stage to see what we build, test and support there.</p>
+    </div>
+    <div class="stages" id="stages" role="tablist" aria-label="Trading lifecycle stages">
+      <div class="track"><i id="trackfill"></i></div>
+    </div>
+    <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
 
-        <!-- Solutions Page Content (Placeholder) -->
-        <section id="solutions" class="page-section">
-            <div class="container">
-                <h2>Our Solutions</h2>
-                <p>DigiYaan delivers specialized, outcome-driven AI solutions designed to address critical business challenges across various sectors. Our GenAI-powered platforms are built to integrate seamlessly and deliver measurable impact.</p>
-                
-                <h3>1. Healthcare: Ambient AI & Hospital MIS</h3>
-                <p><strong>Industry:</strong> Healthcare</p>
-                <p><strong>Business Problem:</strong> Healthcare providers face immense administrative burdens, leading to burnout, reduced patient interaction, and data inaccuracies in medical records.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our Ambient AI solution leverages advanced speech-to-text and natural language processing to passively capture patient-physician conversations, automatically generating clinical notes and updating Electronic Health Records (EHR). Our Hospital MIS integrates these insights, providing a unified view of operations.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Reduces clinical documentation time by up to 60%, improves data accuracy, enhances physician-patient engagement, and streamlines hospital management workflows.</p>
-
-                <h3>2. Manufacturing: Inventory Intelligence</h3>
-                <p><strong>Industry:</strong> Manufacturing, Supply Chain</p>
-                <p><strong>Business Problem:</strong> Inefficient inventory management leads to significant losses due to overstocking, stockouts, and suboptimal supply chain planning.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our GenAI-powered Inventory Intelligence platform analyzes historical data, real-time market trends, and predictive analytics to forecast demand with high accuracy. It optimizes stock levels, automates reordering, and identifies potential supply chain disruptions.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Decreases inventory holding costs by 15-25%, reduces stockouts by 30%, and improves overall supply chain efficiency, leading to enhanced operational resilience.</p>
-
-                <h3>3. ESG: AI-powered Data Validation</h3>
-                <p><strong>Industry:</strong> Environmental, Social, and Governance (ESG), Finance, Compliance</p>
-                <p><strong>Business Problem:</strong> Organizations struggle with collecting, validating, and reporting accurate ESG data, leading to compliance risks, greenwashing accusations, and difficulty in demonstrating true sustainability efforts.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our AI-powered data validation platform automates the collection and verification of diverse ESG data points from various sources. It identifies inconsistencies, flags anomalies, and ensures data integrity, providing auditable and reliable ESG reports.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Ensures 99% data accuracy for ESG reporting, significantly reduces manual validation efforts, enhances regulatory compliance, and builds stakeholder trust through transparent reporting.</p>
-
-                <h3>4. Legal: AI Legal Advisor for Contract Analysis</h3>
-                <p><strong>Industry:</strong> Legal, Corporate Law, Compliance</p>
-                <p><strong>Business Problem:</strong> Manual review of contracts is time-consuming, prone to human error, and delays critical business processes, especially in large enterprises or law firms.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our GenAI-powered Legal Advisor rapidly analyzes complex legal documents and contracts. It identifies key clauses, extracts relevant information, flags discrepancies, and highlights potential risks or opportunities, accelerating due diligence and contract negotiation.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Accelerates contract review time by up to 70%, reduces legal risks by identifying critical clauses and anomalies, and frees up legal professionals for higher-value strategic work.</p>
-
-                <h3>5. Cybersecurity: GenAI-based Threat Detection</h3>
-                <p><strong>Industry:</strong> Cybersecurity, IT Security</p>
-                <p><strong>Business Problem:</strong> Traditional cybersecurity systems often struggle to keep pace with evolving, sophisticated cyber threats, leading to delayed detection and increased vulnerability.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our GenAI-based Threat Detection platform employs advanced machine learning and natural language processing to analyze vast amounts of network traffic, system logs, and threat intelligence data in real-time. It identifies anomalous behaviors, predicts potential attacks, and generates actionable insights for rapid response.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Improves threat detection accuracy by 40%, reduces false positives, enables proactive defense against zero-day exploits, and minimizes the impact of cyber-attacks.</p>
-
-                <h3>6. HR: AI Skill Matching and Augmentation</h3>
-                <p><strong>Industry:</strong> Human Resources, Talent Management</p>
-                <p><strong>Business Problem:</strong> Organizations face challenges in accurately identifying internal talent, matching skills to job requirements, and personalizing employee development paths, leading to skill gaps and inefficient talent utilization.</p>
-                <p><strong>How DigiYaan Solves It:</strong> Our AI Skill Matching and Augmentation platform analyzes employee profiles, project requirements, and industry trends to identify skill gaps, recommend personalized learning paths, and match employees to suitable roles or projects. It also augments HR processes like resume screening and interview scheduling.</p>
-                <p><strong>Tangible Benefit/Outcome:</strong> Reduces time-to-hire by 25%, improves internal talent mobility, enhances employee engagement through personalized development, and optimizes workforce planning for future needs.</p>
-            </div>
-        </section>
-
-        <!-- About Us Section -->
-        <section id="about" class="page-section">
-            <div class="container">
-                <h2>About Us</h2>
-                <h3>Our Founding Story</h3>
-                <p>DigiYaan was founded on the belief that Generative AI holds the key to unlocking unprecedented business value. Our journey began with a shared vision: to move beyond off-the-shelf solutions and build truly customized AI platforms that directly address complex enterprise challenges, delivering tangible, measurable outcomes.</p>
-                <h3>Vision & Values</h3>
-                <p><strong>Vision:</strong> To be the leading partner for enterprises seeking to harness the transformative power of custom-built Generative AI, driving innovation and sustainable growth.</p>
-                <p><strong>Values:</strong></p>
-                <ul>
-                    <li><strong>Innovation:</strong> Continuously exploring the frontiers of AI to deliver cutting-edge solutions.</li>
-                    <li><strong>Impact:</strong> Focused on creating measurable business outcomes and real-world value for our clients.</li>
-                    <li><strong>Customization:</strong> Committed to building bespoke solutions that precisely fit unique client needs.</li>
-                    <li><strong>Agility:</strong> Delivering rapid, iterative development and deployment to ensure speed to value.</li>
-                    <li><strong>Integrity:</strong> Upholding the highest ethical standards in AI development and client partnerships.</li>
-                </ul>
-                <h3>What Makes Our Team Unique</h3>
-                <p>Our team at DigiYaan is a dynamic blend of AI researchers, data scientists, software engineers, and industry veterans. We bring together deep technical expertise in Generative AI with extensive domain knowledge across various verticals. This unique combination allows us to understand your business challenges intimately and architect AI solutions that are not only technologically advanced but also strategically aligned with your objectives.</p>
-            </div>
-        </section>
-
-        <!-- Success Snapshots Section -->
-        <section id="success" class="page-section">
-            <div class="container">
-                <h2>Success Snapshots</h2>
-                <p>At DigiYaan, success is measured by the tangible impact we create for our clients. Here are a few examples of how our custom AI solutions deliver real-world results:</p>
-                
-                <h3>1. Ayush Hospital: Revolutionizing Clinical Documentation</h3>
-                <p><strong>Problem:</strong> Ayush Hospital faced significant challenges with physician burnout and administrative overhead due to time-consuming clinical documentation. Doctors spent hours manually updating patient records, diverting attention from patient care.</p>
-                <p><strong>Our AI:</strong> DigiYaan deployed a custom Ambient AI solution integrated directly into Ayush Hospital's existing Electronic Health Record (EHR) system. This platform passively listens to patient-physician conversations, intelligently extracts key medical information, and automatically generates comprehensive clinical notes.</p>
-                <p><strong>Expected/Observed Outcome:</strong> Reduced clinical documentation time by <strong>60%</strong>, allowing physicians to dedicate more time to patient interaction and improving overall operational efficiency. The solution also enhanced data accuracy and completeness in patient records.</p>
-
-                <h3>2. Global Manufacturing Co.: Optimizing Inventory for Peak Performance</h3>
-                <p><strong>Problem:</strong> A large global manufacturing company struggled with unpredictable demand fluctuations and inefficient inventory management, leading to frequent stockouts of critical components and excessive holding costs for slow-moving items.</p>
-                <p><strong>Our AI:</strong> DigiYaan developed a GenAI-powered Inventory Intelligence platform that integrated with their existing ERP system. The platform analyzes historical sales data, supplier lead times, market trends, and even external factors like weather patterns to provide highly accurate demand forecasts and optimized reorder points.</p>
-                <p><strong>Expected/Observed Outcome:</strong> Achieved a <strong>20% reduction in inventory holding costs</strong> and a <strong>35% decrease in stockouts</strong> for key components. This led to improved production efficiency, reduced waste, and enhanced customer satisfaction due to consistent product availability.</p>
-
-                <h3>3. Nexus Legal Group: Accelerating Contract Review</h3>
-                <p><strong>Problem:</strong> Nexus Legal Group, a prominent law firm, was overwhelmed by the volume and complexity of contracts requiring review for mergers and acquisitions. Manual review processes were slow, costly, and prone to missing critical clauses, posing significant risk to clients.</p>
-                <p><strong>Our AI:</strong> DigiYaan implemented an AI Legal Advisor specifically trained on Nexus Legal Group's vast repository of legal documents and case precedents. This GenAI solution rapidly scans, analyzes, and summarizes contracts, identifying key terms, obligations, risks, and compliance issues with high precision.</p>
-                <p><strong>Expected/Observed Outcome:</strong> Accelerated contract review time by <strong>up to 70%</strong>, enabling the firm to process more deals faster and with greater accuracy. The solution significantly reduced the risk of oversight and allowed legal professionals to focus on strategic advisory roles rather than tedious manual review.</p>
-            </div>
-        </section>
-
-        <!-- How It Works Section -->
-        <section id="how-it-works" class="page-section">
-            <div class="container">
-                <h2>How It Works: Our 4-Step Delivery Model</h2>
-                <p>At DigiYaan, we believe in a collaborative, transparent, and agile approach to delivering custom AI solutions. Our proven 4-step model ensures rapid development, continuous alignment with your goals, and accelerated time to value.</p>
-                
-                <h3>Step 1: Discover (Understanding Your Unique Needs)</h3>
-                <p><strong>Process:</strong> We begin with in-depth consultations to understand your business objectives, current challenges, existing infrastructure, and data landscape. This involves workshops, stakeholder interviews, and a thorough analysis of your operational workflows.</p>
-                <p><strong>Outcome:</strong> A clear, comprehensive understanding of your specific problem statement, desired business outcomes, and the technical requirements for your custom AI solution. We define key performance indicators (KPIs) for success.</p>
-
-                <h3>Step 2: Design (Architecting Your Bespoke AI Solution)</h3>
-                <p><strong>Process:</strong> Our team of AI architects and data scientists designs a tailored GenAI solution blueprint. This includes selecting the optimal AI models, defining data pipelines, outlining system architecture (on-premise or cloud), and planning for seamless integration with your existing systems. We prioritize modularity and scalability.</p>
-                <p><strong>Outcome:</strong> A detailed solution design document, including technical specifications, data flow diagrams, and a clear roadmap for development. You'll have a complete picture of how your custom AI platform will function and deliver value.</p>
-
-                <h3>Step 3: Develop & Deploy (Agile Build & Seamless Integration)</h3>
-                <p><strong>Process:</strong> Leveraging agile methodologies, we rapidly develop and iterate on your custom AI platform. This involves continuous testing, feedback loops, and transparent progress updates. We handle all aspects of deployment, whether it's integrating into your on-premise environment or deploying securely on your chosen cloud platform.</p>
-                <p><strong>Outcome:</strong> A fully functional, robust, and secure custom AI solution deployed within your operational environment, ready for pilot testing and user adoption. Our modular build ensures flexibility and adaptability.</p>
-
-                <h3>Step 4: Optimize & Scale (Continuous Improvement & Expansion)</h3>
-                <p><strong>Process:</strong> Post-deployment, we provide ongoing support, monitoring, and optimization to ensure your AI solution continues to deliver peak performance. We gather user feedback, analyze performance data, and identify opportunities for further enhancements or expansion of the solution to new use cases or departments.</p>
-                <p><strong>Outcome:</strong> Sustained high performance, continuous value delivery, and a scalable AI platform that evolves with your business needs, ensuring long-term ROI.</p>
-            </div>
-        </section>
-
-        <!-- Pricing Models Section -->
-        <section id="pricing" class="page-section">
-            <div class="container">
-                <h2>Pricing Models</h2>
-                <p>At DigiYaan, we offer the best of both worlds: a customized product with the flexibility of a SaaS-based pricing model. Our approach ensures you get a solution perfectly tailored to your needs, without the upfront capital expenditure typically associated with custom development.</p>
-                <p>Our pricing is designed to be transparent, scalable, and aligned with the value we deliver. We work with you to determine a model that fits your budget and operational structure, ensuring a predictable cost for a bespoke AI solution.</p>
-                <p>Key aspects of our pricing model include:</p>
-                <ul>
-                    <li><strong>Value-Based Pricing:</strong> Aligned with the tangible business outcomes and ROI your custom AI solution generates.</li>
-                    <li><strong>Subscription Tiers:</strong> Flexible tiers based on usage, features, or the scale of deployment (e.g., number of users, data volume, processing power).</li>
-                    <li><strong>Custom Quotes:</strong> For highly specialized or large-scale projects, we provide detailed custom quotes to ensure all unique requirements are met.</li>
-                    <li><strong>No Hidden Fees:</strong> Transparent breakdown of all costs, including development, deployment, support, and ongoing optimization.</li>
-                </ul>
-                <p>Contact us today for a personalized consultation and a detailed proposal tailored to your specific project needs.</p>
-            </div>
-        </section>
-
-        <!-- Contact Page Section -->
-        <section id="contact" class="page-section">
-            <div class="container">
-                <h2>Contact Us</h2>
-                <p>Let's build something transformative together. Reach out to us to discuss your AI needs, request a demo, or simply learn more about how DigiYaan can empower your enterprise.</p>
-                
-                <div class="contact-form">
-                    <form action="#" method="POST">
-                        <label for="name">Name:</label>
-                        <input type="text" id="name" name="name" required>
-
-                        <label for="email">Email:</label>
-                        <input type="email" id="email" name="email" required>
-
-                        <label for="message">Message:</label>
-                        <textarea id="message" name="message" required></textarea>
-
-                        <button type="submit" class="button primary">Send Message</button>
-                    </form>
-                </div>
-
-                <div class="contact-info">
-                    <p><strong>Email:</strong> info@digiyaan.com</p>
-                    <p><strong>Phone:</strong> +91-9833067465</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2025 DigiYaan. All rights reserved.</p>
+<!-- AI -->
+<section class="ai sec" id="ai">
+  <div class="wrap">
+    <div class="ai-grid">
+      <div>
+        <span class="eyebrow">AI, applied to CTRM</span>
+        <h2 style="margin-top:18px">AI that works <em>alongside</em> your team.</h2>
+        <p class="lead" style="margin-top:20px">We design and build AI for your CTRM operations, trained on your runbooks and ticket history, with people in control of every decision.</p>
+        <div class="ai-points">
+          <div><i></i><p><b>Faster triage</b><span>Incidents classified and matched to the right runbook in moments.</span></p></div>
+          <div><i></i><p><b>Knowledge that compounds</b><span>Every fix enriches a knowledge base that stays with your team.</span></p></div>
+          <div><i></i><p><b>Root causes, not repeats</b><span>Ticket trends surface the problems worth fixing for good.</span></p></div>
         </div>
-    </footer>
+      </div>
+      <div class="console" aria-label="Example of the AI-assisted incident triage DigiYaan builds for clients">
+        <div class="console-top"><i></i><i></i><i></i><span style="margin-left:8px">example · AI-assisted triage</span><em>what we build</em></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+    <div class="platforms">
+      <div class="plat rvx"><span class="k">Healthcare · our product</span><h3>Naad</h3><p>An ambient AI platform for clinical teams. It captures the consultation through voice, so the doctor can stay with the patient.</p></div>
+      <div class="plat rvx"><span class="k">Retail · built by DigiYaan</span><h3>Tyohaar</h3><p>A WhatsApp commerce platform for local retailers, with AI-written festival offers in four languages and AI-designed flyers.</p></div>
+      <div class="plat rvx"><span class="k">Education · built by DigiYaan</span><h3>Learning platform</h3><p>A live learning portal for a mathematics academy: practice, worksheets, progress, certificates and online payments.</p></div>
+    </div>
+  </div>
+</section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const menuToggle = document.getElementById('menu-toggle');
-            const mainNav = document.getElementById('main-nav');
-            const navLinks = mainNav.querySelectorAll('a');
+<!-- PROOF -->
+<section class="proof sec" id="proof">
+  <div class="wrap">
+    <div class="proof-card rvx">
+      <div class="proof-main">
+        <span class="kicker">CURRENT ENGAGEMENT · SYMPHONY CTRM</span>
+        <h2>CTRM development and functional support for a commodity trading firm.</h2>
+        <div class="scope"><span>CTRM development</span><span>Trade and position issues</span><span>P&amp;L and reconciliation</span><span>Interfaces</span><span>Month-end support</span><span>Release testing</span></div>
+        <p class="note">We built the support knowledge base from day one, and the engagement has grown from support into development. Client name withheld for confidentiality.</p>
+      </div>
+      <div class="proof-side">
+        <div class="big"><span id="count">100</span>+</div>
+        <p>years of collective professional experience across the people behind DigiYaan, in trading technology, delivery and operations.</p>
+        <i class="orb"></i><i class="orb b"></i>
+      </div>
+    </div>
+    <div class="acc">
+      <div class="rvx"><b>Runbooks and SOPs</b><span>Ready structures for incidents, month-end and releases.</span></div>
+      <div class="rvx"><b>Ticket-trend analysis</b><span>Patterns across incidents, fixed at the root.</span></div>
+      <div class="rvx"><b>Health-check scripts</b><span>Checks on jobs, interfaces and data before users notice.</span></div>
+      <div class="rvx"><b>Regression test packs</b><span>Reusable test sets for every release and upgrade.</span></div>
+    </div>
+  </div>
+</section>
 
-            // Function to close the menu
-            function closeMenu() {
-                mainNav.classList.remove('active');
-            }
+<!-- ENGAGE -->
+<section class="engage sec">
+  <div class="wrap">
+    <span class="eyebrow">How we engage</span>
+    <h2 style="margin-top:18px">Inside your team from week one.</h2>
+    <div class="steps" id="steps">
+      <div class="step"><span class="no">01</span><h3>Understand</h3><p>We learn your desk, your platform and what good looks like for you.</p><span class="bar"><i></i></span></div>
+      <div class="step"><span class="no">02</span><h3>Integrate</h3><p>We join your tools, your rituals and your calendar.</p><span class="bar"><i></i></span></div>
+      <div class="step"><span class="no">03</span><h3>Execute</h3><p>We build, test and support, with one owner for results.</p><span class="bar"><i></i></span></div>
+      <div class="step"><span class="no">04</span><h3>Improve</h3><p>We turn every incident and release into a lasting improvement.</p><span class="bar"><i></i></span></div>
+    </div>
+  </div>
+</section>
 
-            // Toggle menu visibility
-            menuToggle.addEventListener('click', function() {
-                mainNav.classList.toggle('active');
-            });
+<!-- CONTACT -->
+<section class="contact sec" id="contact">
+  <div class="rings" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:var(--rose-soft)">Let's talk</span>
+      <h2 style="margin-top:18px">Let's build what's next for <em>your trading platform.</em></h2>
+      <p class="lead">Tell us what your desk needs. A senior member of our team will reply personally.</p>
+    </div>
+    <div class="cbox">
+      <div class="row"><div><small>Email</small><span class="val" id="mail">info@digiyaan.com</span></div><button class="copy" type="button" data-copy="info@digiyaan.com" id="copy-mail">Copy</button></div>
+      <div class="row"><div><small>Offices</small><span class="val">Mumbai and Pune, India · UAE</span></div></div>
+      <div class="row"><div><small>Company</small><span class="val">DigiYaan Technologies Private Limited</span></div></div>
+    </div>
+  </div>
+</section>
+</main>
 
-            // Close menu when a navigation link is clicked
-            navLinks.forEach(link => {
-                link.addEventListener('click', function() {
-                    closeMenu();
-                });
-            });
+<footer>
+  <div class="wrap">
+    <img src="data:image/png;base64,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" alt="DigiYaan">
+    <span>Engineering Intelligence. Delivering Excellence.</span>
+    <a class="li" href="https://www.linkedin.com/company/digiyaan" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <span>© <span id="yr">2026</span> DigiYaan Technologies Private Limited</span>
+  </div>
+</footer>
 
-            // Close menu when clicking outside of it (optional, but good for UX)
-            document.addEventListener('click', function(event) {
-                if (!mainNav.contains(event.target) && !menuToggle.contains(event.target)) {
-                    closeMenu();
-                }
-            });
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
 
-            // Ensure menu is closed on resize if it was open (for desktop transition)
-            window.addEventListener('resize', function() {
-                if (window.innerWidth > 768) { // Assuming 768px is your mobile breakpoint
-                    closeMenu();
-                }
-            });
-        });
-    </script>
+  /* ---------- Marquee: duplicate content for a seamless loop ---------- */
+  const mq = document.getElementById('marq'); mq.innerHTML += mq.innerHTML;
+
+  /* ---------- Reveal: hide only what starts below the fold ---------- */
+  const items = [...document.querySelectorAll('.rvx')];
+  if (!reduce && 'IntersectionObserver' in window) {
+    const vh = innerHeight;
+    items.forEach(el => { if (el.getBoundingClientRect().top > vh) el.classList.add('pre'); });
+    requestAnimationFrame(() => items.forEach(el => el.classList.add('rv')));
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) {
+        const sibs = [...e.target.parentElement.children].filter(n => n.classList.contains('rvx'));
+        e.target.style.transitionDelay = (sibs.indexOf(e.target) % 6) * 70 + 'ms';
+        e.target.classList.remove('pre'); io.unobserve(e.target);
+      }
+    }), { threshold: .15 });
+    items.forEach(el => io.observe(el));
+  }
+
+  /* ---------- Card spotlight follows the cursor ---------- */
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  /* ---------- Copy email ---------- */
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.copy;
+    const done = () => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(done).catch(sel); else sel();
+    function sel(){ const r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+  }));
+
+  /* ---------- Lifecycle explorer ---------- */
+  const STAGES = [
+    { n:'Trade capture', h:'Deals in, right first time.', d:[['Build','Deal entry screens, validations and pricing feeds'],['Support','Booking errors and missing trades on the desk'],['Test','Regression on deal types and amendments'],['Data','Clean trade data for everything downstream']] },
+    { n:'Positions and risk', h:'Positions the desk can trust.', d:[['Build','Position views, mark-to-market and exposure reports'],['Support','Position breaks and valuation questions'],['Test','Curve and valuation checks after every release'],['Data','Position and exposure dashboards for risk']] },
+    { n:'Logistics and scheduling', h:'Physical moves, tracked end to end.', d:[['Build','Movements, nominations and inventory workflows'],['Support','Scheduling and inventory mismatches'],['Test','Scenarios across cargo, quality and quantity'],['Data','Inventory and logistics reporting']] },
+    { n:'Settlement and invoicing', h:'Cash that matches the trade.', d:[['Build','Invoicing logic and bank, ERP and payment interfaces'],['Support','Settlement breaks and failed interfaces'],['Test','Interface and invoice regression packs'],['Data','Settlement status and ageing views']] },
+    { n:'P&L and reporting', h:'A month-end without surprises.', d:[['Build','P&L explain, reconciliations and reports'],['Support','P&L breaks and month-end close support'],['Test','Reconciliation checks before close'],['Data','P&L dashboards for desk, risk and finance']] } ];
+  const host = document.getElementById('stages'), panel = document.getElementById('panel'), fill = document.getElementById('trackfill');
+  const btns = STAGES.map((s,i) => {
+    const b = document.createElement('button'); b.className = 'stage'; b.type = 'button'; b.setAttribute('role','tab'); b.id = 'stage-'+i;
+    b.innerHTML = `<span class="node">${i+1}</span><span class="nm">${s.n}</span>`;
+    b.addEventListener('click', () => { pick(i); auto = false; });
+    host.appendChild(b); return b;
+  });
+  let cur = -1, auto = true;
+  function pick(i){
+    if (i === cur) return; cur = i;
+    btns.forEach((b,j) => { b.classList.toggle('on', j===i); b.setAttribute('aria-selected', j===i); });
+    fill.style.setProperty('--p', i/(STAGES.length-1));
+    const s = STAGES[i];
+    panel.innerHTML = `<div><div class="kicker">STAGE ${i+1} OF 5 · ${s.n.toUpperCase()}</div><h3>${s.h}</h3></div><div class="panel-body"><ul>${s.d.map(([k,v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('')}</ul></div>`;
+    panel.classList.remove('fade-swap'); void panel.offsetWidth; panel.classList.add('fade-swap');
+  }
+  pick(0);
+  if (!reduce) setInterval(() => { if (auto) pick((cur+1) % STAGES.length); }, 4200);
+
+  /* ---------- AI triage console (looping illustration) ---------- */
+  const log = document.getElementById('log');
+  const SCRIPT = [
+    ['n','Incident','Settlement interface failed for 3 invoices'],
+    ['a','AI','Classified as interface · settlement · high priority', 92],
+    ['a','AI','Matched runbook RB‑SET‑07, resolved before for a similar case', 87],
+    ['e','Engineer','Reviewed the suggested cause and approved the fix'],
+    ['ok','Resolved','Invoices re-sent and the desk notified'],
+    ['a','AI','Trend: repeat counterparty set-up issue. Improvement raised', 78] ];
+  let li = 0, t0 = new Date(); t0.setHours(9,14,2);
+  function stamp(){ t0 = new Date(t0.getTime() + (20 + Math.random()*50)*1000); return t0.toTimeString().slice(0,5); }
+  function ev([k, who, txt, conf]){
+    const d = document.createElement('div'); d.className = 'ev';
+    d.innerHTML = `<span class="who ${k}">${who}</span><p>${txt}${conf ? `<span class="conf" style="--w:${conf}%"><i></i></span>` : ''}</p><span class="tm">${stamp()}</span>`;
+    return d;
+  }
+  function line(){
+    if (li >= SCRIPT.length){ li = 0; setTimeout(() => { log.innerHTML = ''; line(); }, 7000); return; }
+    log.appendChild(ev(SCRIPT[li++])); setTimeout(line, 1500);
+  }
+  SCRIPT.slice(0,2).forEach(x => log.appendChild(ev(x))); li = 2;  // complete at rest
+  if (reduce) SCRIPT.slice(2).forEach(x => log.appendChild(ev(x)));
+  else if ('IntersectionObserver' in window){
+    const lo = new IntersectionObserver(es => { if (es[0].isIntersecting){ lo.disconnect(); log.innerHTML=''; li=0; line(); } }, { threshold:.4 });
+    lo.observe(log);
+  } else line();
+
+  /* ---------- Steps progress + counter, when scrolled into view ---------- */
+  const steps = document.getElementById('steps'), count = document.getElementById('count');
+  function runCount(){
+    if (reduce){ count.textContent = '100'; return; }
+    count.textContent='0'; const st = performance.now();
+    (function f(t){ const p = Math.min(1,(t-st)/1600), e = 1-Math.pow(1-p,3); count.textContent = Math.round(100*e); if (p<1) requestAnimationFrame(f); })(st);
+  }
+  if ('IntersectionObserver' in window){
+    const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+      if (e.target === steps) steps.classList.add('run'); else runCount(); o.unobserve(e.target); }), { threshold:.35 });
+    o.observe(steps); o.observe(count);
+  } else { steps.classList.add('run'); count.textContent = '100'; }
+
+  /* ---------- Hero illustration: trades move through the lifecycle; AI catches and resolves a break ---------- */
+  const viz = document.getElementById('viz'), lanesEl = [...document.querySelectorAll('#lanes .lane')];
+  const aimsg = document.getElementById('aimsg'), reconRows = [...document.querySelectorAll('#recon .s')];
+  const COMM = [['Brent','50 kbbl','#F6C8D8'],['Copper','250 t','#F2B35B'],['Gasoil','20 kt','#E2457E'],['Wheat','30 kt','#C9E6A8'],['LNG','1 cargo','#9FD3F2'],['Zinc','500 t','#D9B6C4']];
+  const STG = ['captured','priced','scheduled','settling','booked'];
+  const chips = [];
+  let seq = 4800;
+  function mkChip(lane, x0, special){
+    const c = document.createElement('div'); c.className = 'chip';
+    lanesEl[lane].appendChild(c);
+    const o = { el:c, lane, x:x0, v:.0011 + Math.random()*.0006, special, state:'run', hold:0 };
+    recolor(o); chips.push(o); return o;
+  }
+  function recolor(o){
+    const [n,q,col] = COMM[Math.floor(Math.random()*COMM.length)];
+    o.id = 'TRD-' + (seq++); o.el.style.setProperty('--c', col);
+    o.el.innerHTML = `${o.id} · ${n} <span class="st">${q}</span>`;
+  }
+  mkChip(0,.12); mkChip(1,.28,true); mkChip(2,.62); mkChip(3,.4);
+  const say = (t, typing) => aimsg.innerHTML = t + (typing ? '<span class="typing"><i></i><i></i><i></i></span>' : '');
+  function setRecon(i, cls){ reconRows[i].className = 's ' + cls; }
+  // reconciliation loop
+  let rc = 0;
+  function reconStep(){
+    const k = rc % 4;
+    if (k === 0) reconRows.forEach(r => r.className = 's wait');
+    if (k < 3){ setRecon(k,'run'); setTimeout(() => setRecon(k,'done'), 1400); }
+    rc++; setTimeout(reconStep, k === 3 ? 2600 : 1900);
+  }
+  function place(o){
+    const w = o.el.parentElement.clientWidth, cw = o.el.offsetWidth;
+    o.el.style.transform = `translateX(${(w - cw) * o.x}px)`;
+  }
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(50, now - last); last = now;
+    chips.forEach(o => {
+      if (o.special){
+        if (o.state === 'run' && o.x >= .66 && !o.done){
+          o.state = 'break'; o.el.classList.add('br'); o.el.querySelector('.st').textContent = 'break'; say(`Break raised on ${o.id}: settlement interface failed`);
+          setTimeout(() => { o.state = 'ai'; o.el.classList.add('ai'); say('L2 analyst assigned. Runbook RB‑SET‑07 matched', true); }, 1700);
+          setTimeout(() => { say('Fix tested and approved. Re-sending invoice', true); }, 3400);
+          setTimeout(() => { o.el.classList.remove('br','ai'); o.el.classList.add('ok'); o.el.querySelector('.st').textContent = 'resolved'; say(`Resolved ${o.id}. Trading desk notified`); o.state = 'run'; o.done = true; }, 5000);
+          setTimeout(() => say('Desk is clear. Queue under watch', true), 8200);
+        }
+        if (o.state !== 'run'){ place(o); return; }
+      }
+      o.x += o.v * dt / 16;
+      if (o.x > 1.02){ o.x = -0.02; recolor(o); o.done = false; o.el.classList.remove('ok','br','ai'); o.v = .0011 + Math.random()*.0006; }
+      place(o);
+    });
+    requestAnimationFrame(frame);
+  }
+  if (reduce){ chips.forEach(place); say('Resolved TRD-4801. Trading desk notified'); reconRows.forEach(r => r.className = 's done'); }
+  else { requestAnimationFrame(frame); reconStep(); }
+  addEventListener('resize', () => chips.forEach(place));
+  // gentle parallax on pointer
+  if (!reduce && matchMedia('(pointer:fine)').matches){
+    viz.addEventListener('pointermove', e => {
+      const r = viz.getBoundingClientRect(), dx = (e.clientX - r.left)/r.width - .5, dy = (e.clientY - r.top)/r.height - .5;
+      viz.querySelectorAll('.glass').forEach(g => { const d = +g.dataset.depth; g.style.transform = `translate(${dx*d}px,${dy*d}px) rotateX(${-dy*3}deg) rotateY(${dx*4}deg)`; });
+    });
+    viz.addEventListener('pointerleave', () => viz.querySelectorAll('.glass').forEach(g => g.style.transform = ''));
+  }
+})();
+</script>
+
 </body>
 </html>
-
-
