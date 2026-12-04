@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DigiYaan Team Portal</title>
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141317; --ink-2:#3b3940; --muted:#6c6a70; --line:#e4e1dc; --bg:#F6F5F3; --card:#fff;
+  --accent:#7D0A37; --accent-soft:#f4e8ed; --ok:#1f6b45; --ok-soft:#e6f2ec; --warn:#8a5a00; --warn-soft:#fbf1dc;
+  --bad:#9b1c1c; --bad-soft:#fbe9e9; --radius:10px;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"IBM Plex Sans",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+h1{font-size:28px} h2{font-size:20px} h3{font-size:16px;font-family:var(--sans)}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* Login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px}
+.login-card img{height:30px;margin-bottom:24px}
+.login-card h1{margin-bottom:6px}
+.login-card p{color:var(--muted);margin:0 0 22px}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:10px;padding:0 10px 20px}
+.side .brand img{height:22px;filter:brightness(0) invert(1)}
+.side .brand span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b8b5bd}
+.nav a{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;color:#d9d7dc;text-decoration:none;font-weight:500}
+.nav a:hover{background:#222027;color:#fff}
+.nav a.on{background:#2a2730;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.nav .sec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8d8a93;padding:16px 12px 6px}
+.badge{background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:600}
+.side .me{margin-top:auto;border-top:1px solid #2a2730;padding:14px 10px 0;font-size:13px;color:#b8b5bd}
+.side .me b{display:block;color:#fff;font-weight:500}
+.side .me button{margin-top:8px;background:none;border:0;color:#d9d7dc;padding:0;cursor:pointer;text-decoration:underline}
+main{padding:32px 40px 60px;max-width:1180px;width:100%;min-width:0}
+.grid > *{min-width:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head p{margin:4px 0 0;color:var(--muted)}
+
+/* Cards and grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card > h2,.card > h3{margin-bottom:12px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.stat .n{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1}
+.stat .l{color:var(--muted);font-size:13px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.empty{color:var(--muted);padding:14px 0;font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:12px 0;border-top:1px solid var(--line)} .list li:first-child{border-top:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Forms */
+label{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:5px}
+.field{margin-bottom:14px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],input[type=month],select,textarea{
+  width:100%;padding:9px 11px;border:1px solid #cfcbc5;border-radius:8px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:80px;resize:vertical}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#2a2730}
+.btn.accent{background:var(--accent);border-color:var(--accent)} .btn.accent:hover{background:#640830}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#cfcbc5} .btn.ghost:hover{background:var(--bg)}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn.ok{background:var(--ok);border-color:var(--ok)} .btn.bad{background:#fff;color:var(--bad);border-color:#e5b9b9}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:500}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;text-transform:capitalize}
+.pill.pending,.pill.submitted{background:var(--warn-soft);color:var(--warn)}
+.pill.approved{background:var(--ok-soft);color:var(--ok)}
+.pill.rejected{background:var(--bad-soft);color:var(--bad)}
+.pill.cancelled{background:#eee;color:#666}
+.pill.role{background:var(--accent-soft);color:var(--accent)}
+
+/* Timesheet grid */
+.ts td{padding:6px}
+.ts input{width:64px;text-align:right;padding:7px 8px}
+.ts input.locked{background:var(--ok-soft);border-color:#bcdcc9}
+.ts input.rej{background:var(--bad-soft);border-color:#e5b9b9}
+.ts th.day{text-align:right}
+.ts th.day.we,.ts td.we{background:#faf9f7}
+.ts tfoot td{font-weight:600}
+
+/* People */
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;flex:none}
+.person{display:flex;gap:12px;align-items:flex-start}
+.person b{display:block}
+
+.check{display:flex;gap:10px;align-items:center;padding:8px 0}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.check.done span{color:var(--muted);text-decoration:line-through}
+
+.notice{background:var(--accent-soft);border:1px solid #e8cbd6;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.modal-bg{position:fixed;inset:0;background:rgba(20,19,23,.45);display:grid;place-items:center;padding:16px;z-index:40}
+.modal{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.modal h2{margin-bottom:16px}
+.loading{color:var(--muted);padding:30px 0}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:8px;z-index:10;overflow-x:auto}
+  .side .brand{padding:0 6px 0 0} .side .brand span{display:none}
+  .nav{display:flex;gap:2px} .nav .sec{display:none} .nav a{padding:7px 10px;white-space:nowrap;font-size:14px}
+  .nav a.on{box-shadow:inset 0 -2px 0 var(--accent)}
+  .side .me{margin:0 0 0 auto;border:0;padding:0;white-space:nowrap} .side .me b{display:none} .side .me button{margin:0}
+  main{padding:22px 16px 50px}
+  .ts input{width:48px;padding:6px 4px}
+  .ts td:first-child{min-width:120px}
+  .shell{overflow-x:hidden}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<section id="login" class="login hidden">
+  <form class="login-card" id="loginForm">
+    <img src="logo.png" alt="DigiYaan">
+    <h1>Team portal</h1>
+    <p>Sign in with the email and password your admin gave you.</p>
+    <div class="field"><label for="lemail">Work email</label><input id="lemail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lpass">Password</label><input id="lpass" type="password" autocomplete="current-password" required></div>
+    <button class="btn accent" style="width:100%;justify-content:center" type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+    <p class="small" style="margin:14px 0 0">Forgotten your password? Ask your admin to reset it.</p>
+  </form>
+</section>
+
+<!-- App -->
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><img src="logo.png" alt="DigiYaan"><span>Team</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="me"><b id="meName"></b><span id="meRole"></span><br><button id="signOut">Sign out</button></div>
+  </aside>
+  <main id="view"><div class="loading">Loading…</div></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://laomwsoqfrteazvjpiex.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6ijPQk_MxY9U-pitd1ALFw_F05qbtbu'; // publishable key: safe in the browser; data is protected by row level security
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const S = { user:null, me:null, people:[], projects:[], holidays:[], allowances:[] };
+const $ = (s, el=document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isAdmin = () => S.me?.role === 'admin';
+const isManager = () => S.me?.role === 'manager' || isAdmin() || S.people.some(p => p.manager_id === S.me?.id);
+const nameOf = id => S.people.find(p => p.id === id)?.full_name || '—';
+const initials = n => (n||'?').split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = s => s ? parse(s).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) : '—';
+const fmtShort = s => parse(s).toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+const today = () => iso(new Date());
+const monday = d => { const x = new Date(d); const k = (x.getDay()+6)%7; x.setDate(x.getDate()-k); x.setHours(0,0,0,0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const projName = id => { const p = S.projects.find(p => p.id === id); return p ? `${p.name}` : '—'; };
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function fail(e){ console.error(e); toast(e?.message || 'Something went wrong'); }
+async function q(promise){ const { data, error } = await promise; if (error) throw error; return data; }
+
+function modal(html, onMount){
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  onMount && onMount(bg, close);
+  return close;
+}
+
+/* Working days between two dates, skipping weekends and company holidays */
+function workingDays(a, b){
+  let n = 0; const hol = new Set(S.holidays.map(h => h.holiday_date));
+  for (let d = parse(a); d <= parse(b); d = addDays(d,1)) { const w = d.getDay(); if (w && w !== 6 && !hol.has(iso(d))) n++; }
+  return n;
+}
+
+/* ---------- Auth ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#lemail').value.trim(), password: $('#lpass').value });
+  if (error) $('#loginErr').textContent = error.message === 'Invalid login credentials' ? 'That email and password do not match.' : error.message;
+});
+$('#signOut').addEventListener('click', () => sb.auth.signOut());
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (session?.user) { if (!S.user || S.user.id !== session.user.id) { S.user = session.user; boot(); } else S.user = session.user; }
+  else { S.user = null; S.me = null; $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+});
+
+async function loadRefs(){
+  const [people, projects, holidays, allowances] = await Promise.all([
+    q(sb.from('profiles').select('*').order('full_name')),
+    q(sb.from('projects').select('*').order('client').order('name')),
+    q(sb.from('holidays').select('*').order('holiday_date')),
+    q(sb.from('leave_allowances').select('*').order('sort')),
+  ]);
+  Object.assign(S, { people, projects, holidays, allowances });
+  S.me = people.find(p => p.id === S.user.id);
+}
+
+async function boot(){
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  try {
+    await loadRefs();
+    if (!S.me) { $('#view').innerHTML = '<div class="card">Your access is not set up, or is no longer active. Please contact your admin.</div>'; return; }
+    if (!S.me.active) { $('#view').innerHTML = '<div class="card">Your access is no longer active. Please contact your admin.</div>'; return; }
+    $('#meName').textContent = S.me.full_name; $('#meRole').textContent = S.me.designation || S.me.role;
+    route();
+  } catch(e){ fail(e); }
+}
+
+/* ---------- Navigation ---------- */
+const ROUTES = {
+  home:      { label:'Home',       view: viewHome },
+  timesheet: { label:'Timesheet',  view: viewTimesheet },
+  leave:     { label:'Leave',      view: viewLeave },
+  team:      { label:'Team',       view: viewTeam },
+  documents: { label:'Documents',  view: viewDocuments },
+  profile:   { label:'My profile', view: viewProfile },
+  approvals: { label:'Approvals',  view: viewApprovals, when: () => isManager() },
+  admin:     { label:'Admin',      view: viewAdmin,     when: () => isAdmin() },
+};
+window.addEventListener('hashchange', route);
+
+async function pendingCount(){
+  if (!isManager()) return 0;
+  const [lv, ts] = await Promise.all([
+    sb.from('leave_requests').select('id', { count:'exact', head:true }).eq('status','pending').neq('user_id', isAdmin() ? '00000000-0000-0000-0000-000000000000' : S.me.id),
+    sb.from('timesheets').select('id', { count:'exact', head:true }).eq('status','submitted').neq('user_id', isAdmin() ? '00000000-0000-0000-0000-000000000000' : S.me.id),
+  ]);
+  return (lv.count||0) + (ts.count||0);
+}
+
+async function drawNav(cur){
+  const items = Object.entries(ROUTES).filter(([,r]) => !r.when || r.when());
+  const html = items.map(([k,r]) => (k === 'approvals' ? '<div class="sec">Manage</div>' : '') +
+    `<a href="#${k}" class="${k===cur?'on':''}">${r.label}${k==='approvals' ? '<span class="badge hidden" id="apBadge"></span>' : ''}</a>`).join('');
+  $('#nav').innerHTML = html;
+  const n = await pendingCount().catch(() => 0);
+  const b = $('#apBadge'); if (b && n) { b.textContent = n; b.classList.remove('hidden'); }
+}
+
+async function route(){
+  if (!S.me) return;
+  let k = location.hash.slice(1) || 'home';
+  if (!ROUTES[k] || (ROUTES[k].when && !ROUTES[k].when())) k = 'home';
+  drawNav(k);
+  $('#view').innerHTML = '<div class="loading">Loading…</div>';
+  try { await ROUTES[k].view($('#view')); } catch(e){ fail(e); $('#view').innerHTML = `<div class="card">Could not load this page. ${esc(e.message)}</div>`; }
+  window.scrollTo(0,0);
+}
+
+/* ---------- Leave balances ---------- */
+async function balancesFor(userId){
+  const y = new Date().getFullYear();
+  const rows = await q(sb.from('leave_requests').select('leave_type,days,status')
+    .eq('user_id', userId).in('status', ['approved','pending']).gte('start_date', `${y}-01-01`).lte('start_date', `${y}-12-31`));
+  return S.allowances.map(a => {
+    const used = rows.filter(r => r.leave_type === a.leave_type && r.status === 'approved').reduce((s,r) => s + Number(r.days), 0);
+    const pend = rows.filter(r => r.leave_type === a.leave_type && r.status === 'pending').reduce((s,r) => s + Number(r.days), 0);
+    return { type:a.leave_type, allowance:Number(a.days_per_year), used, pending:pend, left:Number(a.days_per_year) - used - pend };
+  });
+}
+
+/* ---------- Home ---------- */
+async function viewHome(el){
+  const wk = monday(new Date());
+  const [ann, tasks, mine, hours, bal] = await Promise.all([
+    q(sb.from('announcements').select('*').order('created_at', { ascending:false }).limit(5)),
+    q(sb.from('onboarding_tasks').select('*').eq('user_id', S.me.id).order('sort')),
+    q(sb.from('leave_requests').select('*').eq('user_id', S.me.id).gte('end_date', today()).in('status',['pending','approved']).order('start_date')),
+    q(sb.from('timesheets').select('hours').eq('user_id', S.me.id).gte('work_date', iso(wk)).lte('work_date', iso(addDays(wk,6)))),
+    balancesFor(S.me.id),
+  ]);
+  const hrs = hours.reduce((s,r) => s + Number(r.hours), 0);
+  const upcoming = S.holidays.filter(h => h.holiday_date >= today()).slice(0,4);
+  const openTasks = tasks.filter(t => !t.done).length;
+  const pwNotice = !S.user.user_metadata?.password_changed
+    ? `<div class="notice"><span><b>Welcome.</b> Please replace the temporary password you were given with one of your own.</span><a class="btn sm accent" href="#profile">Set my password</a></div>` : '';
+  const first = (S.me.full_name || '').split(' ')[0];
+  const leftOf = t => bal.find(b => b.type === t)?.left ?? 0;
+
+  el.innerHTML = `${pwNotice}
+  <div class="head"><div><h1>Hello, ${esc(first)}</h1><p>${new Date().toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'})}</p></div>
+    <div class="row"><a class="btn" href="#timesheet">Log hours</a><a class="btn ghost" href="#leave">Apply for leave</a></div></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card stat"><div class="n">${hrs}</div><div class="l">Hours logged this week</div></div>
+    ${bal.filter(b => b.allowance > 0).slice(0,3).map(b => `<div class="card stat"><div class="n">${b.left}</div><div class="l">${esc(b.type)} leave left</div></div>`).join('')}
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>Announcements</h2>
+      ${ann.length ? `<ul class="list">${ann.map(a => `<li><b>${esc(a.title)}</b><div class="small muted">${fmt(a.created_at.slice(0,10))} · ${esc(nameOf(a.created_by))}</div><div style="white-space:pre-wrap;margin-top:6px">${esc(a.body)}</div></li>`).join('')}</ul>` : '<div class="empty">No announcements yet.</div>'}
+    </div>
+    <div class="grid" style="align-content:start">
+      ${tasks.length ? `<div class="card"><div class="card-head"><h2>Getting started</h2><span class="small muted">${tasks.length - openTasks} of ${tasks.length} done</span></div>
+        <div id="obList">${tasks.map(t => `<label class="check ${t.done?'done':''}"><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.title)}</span></label>`).join('')}</div></div>` : ''}
+      <div class="card"><h2>My upcoming leave</h2>
+        ${mine.length ? `<ul class="list">${mine.map(r => `<li class="spread"><span>${esc(r.leave_type)} · ${fmtShort(r.start_date)}${r.end_date!==r.start_date ? ' – '+fmtShort(r.end_date) : ''} <span class="muted small">(${r.days} d)</span></span><span class="pill ${r.status}">${r.status}</span></li>`).join('')}</ul>` : '<div class="empty">Nothing booked.</div>'}
+      </div>
+      <div class="card"><h2>Coming holidays</h2>
+        ${upcoming.length ? `<ul class="list">${upcoming.map(h => `<li class="spread"><span>${esc(h.name)}</span><span class="muted">${fmt(h.holiday_date)}</span></li>`).join('')}</ul>` : '<div class="empty">No holidays added yet.</div>'}
+      </div>
+    </div>
+  </div>`;
+  el.querySelectorAll('#obList input').forEach(cb => cb.addEventListener('change', async () => {
+    try { await q(sb.from('onboarding_tasks').update({ done: cb.checked }).eq('id', cb.dataset.id)); cb.closest('.check').classList.toggle('done', cb.checked); }
+    catch(e){ fail(e); cb.checked = !cb.checked; }
+  }));
+}
+
+/* ---------- Timesheet (weekly grid by project) ---------- */
+let tsWeek = monday(new Date());
+async function viewTimesheet(el){
+  const days = [...Array(7)].map((_,i) => addDays(tsWeek, i));
+  const from = iso(days[0]), to = iso(days[6]);
+  const rows = await q(sb.from('timesheets').select('*').eq('user_id', S.me.id).gte('work_date', from).lte('work_date', to));
+  const active = S.projects.filter(p => p.active);
+  let projIds = [...new Set(rows.map(r => r.project_id))];
+  if (!projIds.length && active.length) projIds = [active[0].id];
+  const cell = (pid, d) => rows.find(r => r.project_id === pid && r.work_date === iso(d));
+  const hol = new Set(S.holidays.map(h => h.holiday_date));
+
+  const draw = () => {
+    const body = projIds.map(pid => `<tr data-pid="${pid}"><td><b>${esc(projName(pid))}</b><div class="small muted">${esc(S.projects.find(p=>p.id===pid)?.client || '')}</div></td>
+      ${days.map(d => { const c = cell(pid, d); const we = d.getDay()===0 || d.getDay()===6;
+        const cls = c?.status === 'approved' ? 'locked' : c?.status === 'rejected' ? 'rej' : '';
+        return `<td class="num ${we?'we':''}"><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-date="${iso(d)}" value="${c ? Number(c.hours) : ''}" class="${cls}" ${c?.status==='approved'?'disabled title="Approved"':''} ${c?.status==='rejected'?'title="Returned by your manager: please correct and save"':''}></td>`; }).join('')}
+      <td class="num rowtot">0</td></tr>`).join('');
+    const choices = active.filter(p => !projIds.includes(p.id));
+    $('#tsBody').innerHTML = body || `<tr><td colspan="9" class="empty">No projects yet. Ask your admin to add one.</td></tr>`;
+    $('#addProj').innerHTML = `<option value="">Add a project row…</option>` + choices.map(p => `<option value="${p.id}">${esc(p.client)} · ${esc(p.name)}</option>`).join('');
+    $('#addProj').parentElement.classList.toggle('hidden', !choices.length);
+    $('#tsBody').querySelectorAll('input').forEach(i => i.addEventListener('input', totals));
+    totals();
+  };
+  const totals = () => {
+    let grand = 0; const col = Array(7).fill(0);
+    $('#tsBody').querySelectorAll('tr[data-pid]').forEach(tr => {
+      let t = 0; tr.querySelectorAll('input').forEach((i, k) => { const v = Number(i.value)||0; t += v; col[k] += v; });
+      tr.querySelector('.rowtot').textContent = t; grand += t;
+    });
+    $('#tsFoot').innerHTML = `<td>Total</td>${col.map((v,k) => `<td class="num ${k>4?'we':''}">${v||''}</td>`).join('')}<td class="num">${grand}</td>`;
+  };
+
+  const rejected = rows.filter(r => r.status === 'rejected').length;
+  el.innerHTML = `<div class="head"><div><h1>Timesheet</h1><p>Hours by client and project. Saving submits the week to your manager.</p></div>
+    <div class="row"><button class="btn ghost sm" id="prevW">‹ Previous</button><b>${fmtShort(from)} – ${fmt(to)}</b><button class="btn ghost sm" id="nextW">Next ›</button>
+    ${iso(tsWeek) !== iso(monday(new Date())) ? '<button class="linkbtn" id="thisW">This week</button>' : ''}</div></div>
+  ${rejected ? `<div class="notice"><span>${rejected} ${rejected>1?'entries were':'entry was'} returned by your manager (shown in red). Please correct and save again.</span></div>` : ''}
+  <div class="card"><div class="tbl-wrap"><table class="ts">
+    <thead><tr><th>Project</th>${days.map(d => `<th class="day ${d.getDay()===0||d.getDay()===6?'we':''}">${d.toLocaleDateString('en-IN',{weekday:'short'})}<br><span class="muted" style="text-transform:none;font-weight:400">${d.getDate()}${hol.has(iso(d)) ? ' · holiday' : ''}</span></th>`).join('')}<th class="num">Total</th></tr></thead>
+    <tbody id="tsBody"></tbody><tfoot><tr id="tsFoot"></tr></tfoot></table></div>
+    <div class="spread" style="margin-top:16px;flex-wrap:wrap">
+      <div><select id="addProj" style="width:auto;min-width:240px"></select></div>
+      <div class="row"><span class="small muted">Green = approved · red = returned</span><button class="btn accent" id="saveW">Save and submit week</button></div>
+    </div></div>`;
+  draw();
+  $('#addProj').addEventListener('change', e => { if (e.target.value) { projIds.push(Number(e.target.value)); draw(); } });
+  $('#prevW').onclick = () => { tsWeek = addDays(tsWeek, -7); route(); };
+  $('#nextW').onclick = () => { tsWeek = addDays(tsWeek, 7); route(); };
+  $('#thisW') && ($('#thisW').onclick = () => { tsWeek = monday(new Date()); route(); });
+  $('#saveW').onclick = async () => {
+    const ups = [], dels = [];
+    $('#tsBody').querySelectorAll('tr[data-pid]').forEach(tr => {
+      const pid = Number(tr.dataset.pid);
+      tr.querySelectorAll('input:not([disabled])').forEach(i => {
+        const v = Number(i.value) || 0, ex = rows.find(r => r.project_id === pid && r.work_date === i.dataset.date);
+        if (v > 0) { if (!ex || Number(ex.hours) !== v || ex.status === 'rejected') ups.push({ user_id:S.me.id, project_id:pid, work_date:i.dataset.date, hours:v, status:'submitted' }); }
+        else if (ex) dels.push(ex.id);
+      });
+    });
+    const bad = ups.find(u => u.hours > 24); if (bad) return toast('Hours in a day cannot exceed 24');
+    try {
+      $('#saveW').disabled = true;
+      if (ups.length) await q(sb.from('timesheets').upsert(ups, { onConflict:'user_id,project_id,work_date' }));
+      if (dels.length) await q(sb.from('timesheets').delete().in('id', dels));
+      toast(ups.length || dels.length ? 'Week saved and submitted' : 'No changes to save'); route();
+    } catch(e){ fail(e); $('#saveW').disabled = false; }
+  };
+}
+
+/* ---------- Leave ---------- */
+async function viewLeave(el){
+  const [bal, mine] = await Promise.all([
+    balancesFor(S.me.id),
+    q(sb.from('leave_requests').select('*').eq('user_id', S.me.id).order('start_date', { ascending:false }).limit(50)),
+  ]);
+  const y = new Date().getFullYear();
+  el.innerHTML = `<div class="head"><div><h1>Leave</h1><p>Balances are for ${y} (January to December). Pending requests are held against your balance.</p></div>
+    <button class="btn accent" id="apply">Apply for leave</button></div>
+  <div class="grid g4" style="margin-bottom:16px">${bal.filter(b => b.allowance > 0).map(b => `<div class="card stat"><div class="n">${b.left}</div><div class="l">${esc(b.type)} left of ${b.allowance}${b.pending ? ` · ${b.pending} pending` : ''}</div></div>`).join('')}</div>
+  <div class="grid g2">
+    <div class="card"><h2>My requests</h2>
+      ${mine.length ? `<div class="tbl-wrap"><table><thead><tr><th>Dates</th><th>Type</th><th class="num">Days</th><th>Status</th><th></th></tr></thead><tbody>
+      ${mine.map(r => `<tr><td>${fmtShort(r.start_date)}${r.end_date!==r.start_date ? ' – '+fmt(r.end_date) : ', '+parse(r.start_date).getFullYear()}${r.reason ? `<div class="small muted">${esc(r.reason)}</div>` : ''}</td><td>${esc(r.leave_type)}</td><td class="num">${r.days}</td><td><span class="pill ${r.status}">${r.status}</span></td>
+        <td>${r.status==='pending' ? `<button class="linkbtn small" data-cancel="${r.id}">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No leave requests yet.</div>'}
+    </div>
+    <div class="card"><h2>Company holidays ${y}</h2>
+      ${S.holidays.filter(h => h.holiday_date.startsWith(String(y))).length ? `<ul class="list">${S.holidays.filter(h => h.holiday_date.startsWith(String(y))).map(h => `<li class="spread ${h.holiday_date < today() ? 'muted' : ''}"><span>${esc(h.name)}</span><span>${fmt(h.holiday_date)}</span></li>`).join('')}</ul>` : '<div class="empty">No holidays added yet.</div>'}
+    </div>
+  </div>`;
+  el.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Cancel this leave request?')) return;
+    try { await q(sb.from('leave_requests').update({ status:'cancelled' }).eq('id', b.dataset.cancel)); toast('Request cancelled'); route(); } catch(e){ fail(e); }
+  });
+  $('#apply').onclick = () => modal(`<h2>Apply for leave</h2>
+    <div class="field"><label>Type</label><select id="lt">${S.allowances.map(a => { const b = bal.find(x => x.type === a.leave_type); return `<option value="${esc(a.leave_type)}">${esc(a.leave_type)}${a.days_per_year > 0 ? ` (${b.left} left)` : ''}</option>`; }).join('')}</select></div>
+    <div class="grid g2"><div class="field"><label>From</label><input type="date" id="ls" value="${today()}"></div><div class="field"><label>To</label><input type="date" id="le" value="${today()}"></div></div>
+    <label class="check"><input type="checkbox" id="lh"><span>Half day (single date only)</span></label>
+    <div class="field"><label>Days</label><input type="number" id="ld" step="0.5" min="0.5"><div class="small muted">Worked out from working days, skipping weekends and holidays. You can adjust it.</div></div>
+    <div class="field"><label>Reason (optional)</label><textarea id="lr"></textarea></div>
+    <div class="err" id="lerr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="lc">Cancel</button><button class="btn accent" id="lsub">Submit request</button></div>`,
+  (m, close) => {
+    const calc = () => { const s = $('#ls',m).value, e = $('#le',m).value; if (!s || !e) return;
+      if (e < s) { $('#le',m).value = s; }
+      const half = $('#lh',m).checked && s === $('#le',m).value; $('#ld',m).value = half ? 0.5 : workingDays(s, $('#le',m).value); };
+    ['ls','le','lh'].forEach(id => $('#'+id,m).addEventListener('change', calc)); calc();
+    $('#lc',m).onclick = close;
+    $('#lsub',m).onclick = async () => {
+      const r = { user_id:S.me.id, leave_type:$('#lt',m).value, start_date:$('#ls',m).value, end_date:$('#le',m).value, days:Number($('#ld',m).value), reason:$('#lr',m).value.trim(), status:'pending' };
+      if (!(r.days > 0)) return $('#lerr',m).textContent = 'Those dates have no working days.';
+      const b = bal.find(x => x.type === r.leave_type);
+      if (b.allowance > 0 && r.days > b.left && !confirm(`This is more than your ${b.left} remaining ${r.leave_type} days. Submit anyway?`)) return;
+      try { await q(sb.from('leave_requests').insert(r)); close(); toast('Leave request sent'); route(); } catch(e){ $('#lerr',m).textContent = e.message; }
+    };
+  });
+}
+
+/* ---------- Team directory ---------- */
+async function viewTeam(el){
+  const people = S.people.filter(p => p.active);
+  el.innerHTML = `<div class="head"><div><h1>Team</h1><p>${people.length} people</p></div></div>
+  <div class="grid g3">${people.map(p => `<div class="card person"><div class="avatar">${esc(initials(p.full_name))}</div><div>
+    <b>${esc(p.full_name)}</b><div class="muted small">${esc(p.designation || '')}</div>
+    <div class="small" style="margin-top:8px"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.work_phone ? `<br>${esc(p.work_phone)}` : ''}${p.location ? `<br><span class="muted">${esc(p.location)}</span>` : ''}</div>
+    ${p.manager_id ? `<div class="small muted" style="margin-top:6px">Reports to ${esc(nameOf(p.manager_id))}</div>` : ''}
+    ${p.joining_date ? `<div class="small muted">Joined ${fmt(p.joining_date)}</div>` : ''}</div></div>`).join('')}</div>`;
+}
+
+/* ---------- Documents ---------- */
+async function openDoc(path){
+  try { const { signedUrl } = await q(sb.storage.from('documents').createSignedUrl(path, 120)); window.open(signedUrl, '_blank', 'noopener'); } catch(e){ fail(e); }
+}
+async function viewDocuments(el){
+  const docs = await q(sb.from('documents').select('*').or(`user_id.is.null,user_id.eq.${S.me.id}`).order('created_at', { ascending:false }));
+  const mine = docs.filter(d => d.user_id), company = docs.filter(d => !d.user_id);
+  const list = arr => arr.length ? `<ul class="list">${arr.map(d => `<li class="spread"><span><b>${esc(d.title)}</b><div class="small muted">${esc(d.category)} · ${fmt(d.created_at.slice(0,10))}</div></span><button class="btn ghost sm" data-path="${esc(d.storage_path)}">Open</button></li>`).join('')}</ul>` : '<div class="empty">Nothing here yet.</div>';
+  el.innerHTML = `<div class="head"><div><h1>Documents</h1><p>Your personal documents are visible only to you and the admin.</p></div></div>
+  <div class="grid g2"><div class="card"><h2>My documents</h2><p class="small muted" style="margin-top:-6px">Payslips, offer letter and other papers shared with you.</p>${list(mine)}</div>
+  <div class="card"><h2>Company policies</h2>${list(company)}</div></div>`;
+  el.querySelectorAll('[data-path]').forEach(b => b.onclick = () => openDoc(b.dataset.path));
+}
+
+/* ---------- My profile ---------- */
+async function viewProfile(el){
+  const priv = (await q(sb.from('profile_private').select('*').eq('user_id', S.me.id))).at(0) || {};
+  const m = S.me;
+  el.innerHTML = `<div class="head"><div><h1>My profile</h1><p>Work details are kept up to date by the admin. Tell them if something is wrong.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h2>Work details</h2><table>
+      ${[['Name', m.full_name], ['Email', m.email], ['Designation', m.designation], ['Work phone', m.work_phone], ['Location', m.location], ['Joined', m.joining_date ? fmt(m.joining_date) : ''], ['Reports to', m.manager_id ? nameOf(m.manager_id) : '']]
+        .map(([k,v]) => `<tr><td class="muted" style="width:40%">${k}</td><td>${esc(v || '—')}</td></tr>`).join('')}</table></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Personal and emergency contact</h2><p class="small muted" style="margin-top:-6px">Only you and the admin can see this.</p>
+        <div class="field"><label>Personal phone</label><input type="text" id="pp" value="${esc(priv.personal_phone)}"></div>
+        <div class="grid g2"><div class="field"><label>Emergency contact name</label><input type="text" id="en" value="${esc(priv.emergency_contact_name)}"></div>
+        <div class="field"><label>Emergency contact phone</label><input type="text" id="ep" value="${esc(priv.emergency_contact_phone)}"></div></div>
+        <div class="field"><label>Address</label><textarea id="ad">${esc(priv.address)}</textarea></div>
+        <button class="btn" id="savePriv">Save</button></div>
+      <div class="card"><h2>Change password</h2>
+        <div class="field"><label>New password (at least 8 characters)</label><input type="password" id="np1" autocomplete="new-password"></div>
+        <div class="field"><label>Repeat new password</label><input type="password" id="np2" autocomplete="new-password"></div>
+        <div class="err" id="pwErr"></div><button class="btn accent" id="savePw">Update password</button></div>
+    </div></div>`;
+  $('#savePriv').onclick = async () => {
+    try { await q(sb.from('profile_private').upsert({ user_id:S.me.id, personal_phone:$('#pp').value.trim(), emergency_contact_name:$('#en').value.trim(), emergency_contact_phone:$('#ep').value.trim(), address:$('#ad').value.trim(), updated_at:new Date().toISOString() })); toast('Saved'); }
+    catch(e){ fail(e); }
+  };
+  $('#savePw').onclick = async () => {
+    const a = $('#np1').value, b = $('#np2').value; $('#pwErr').textContent = '';
+    if (a.length < 8) return $('#pwErr').textContent = 'Use at least 8 characters.';
+    if (a !== b) return $('#pwErr').textContent = 'The two passwords do not match.';
+    const { data, error } = await sb.auth.updateUser({ password:a, data:{ password_changed:true } });
+    if (error) return $('#pwErr').textContent = error.message;
+    S.user = data.user; $('#np1').value = $('#np2').value = ''; toast('Password updated');
+  };
+}
+
+/* ---------- Approvals ---------- */
+async function viewApprovals(el){
+  const reportIds = isAdmin() ? S.people.map(p => p.id) : S.people.filter(p => p.manager_id === S.me.id).map(p => p.id);
+  const others = reportIds.filter(id => isAdmin() || id !== S.me.id);
+  if (!others.length) { el.innerHTML = '<div class="head"><h1>Approvals</h1></div><div class="card empty">No one reports to you yet.</div>'; return; }
+  const [lv, ts, recent] = await Promise.all([
+    q(sb.from('leave_requests').select('*').eq('status','pending').in('user_id', others).order('start_date')),
+    q(sb.from('timesheets').select('*').eq('status','submitted').in('user_id', others).order('work_date')),
+    q(sb.from('leave_requests').select('*').in('status',['approved']).in('user_id', others).gte('end_date', today()).order('start_date').limit(20)),
+  ]);
+  // group timesheets by person + week
+  const groups = {};
+  ts.forEach(r => { const k = r.user_id + '|' + iso(monday(parse(r.work_date))); (groups[k] ||= { user_id:r.user_id, week:iso(monday(parse(r.work_date))), rows:[] }).rows.push(r); });
+  const g = Object.values(groups).sort((a,b) => a.week.localeCompare(b.week));
+
+  el.innerHTML = `<div class="head"><div><h1>Approvals</h1><p>${isAdmin() ? 'As admin you can decide for everyone.' : 'Requests from people who report to you.'}</p></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Leave requests</h2>
+    ${lv.length ? `<div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Dates</th><th>Type</th><th class="num">Days</th><th>Reason</th><th></th></tr></thead><tbody>
+    ${lv.map(r => `<tr><td>${esc(nameOf(r.user_id))}</td><td>${fmtShort(r.start_date)}${r.end_date!==r.start_date ? ' – '+fmtShort(r.end_date) : ''}</td><td>${esc(r.leave_type)}</td><td class="num">${r.days}</td><td class="small">${esc(r.reason)}</td>
+      <td><div class="row" style="justify-content:flex-end"><button class="btn ok sm" data-lv="${r.id}" data-s="approved">Approve</button><button class="btn bad sm" data-lv="${r.id}" data-s="rejected">Decline</button></div></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No pending leave.</div>'}
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>Timesheets</h2>
+    ${g.length ? `<div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Week of</th><th>Breakdown</th><th class="num">Hours</th><th></th></tr></thead><tbody>
+    ${g.map((x,i) => { const byP = {}; x.rows.forEach(r => byP[r.project_id] = (byP[r.project_id]||0) + Number(r.hours));
+      return `<tr><td>${esc(nameOf(x.user_id))}</td><td>${fmt(x.week)}</td><td class="small">${Object.entries(byP).map(([p,h]) => `${esc(projName(Number(p)))}: ${h}`).join('<br>')}</td>
+      <td class="num"><b>${x.rows.reduce((s,r) => s + Number(r.hours), 0)}</b></td>
+      <td><div class="row" style="justify-content:flex-end"><button class="btn ok sm" data-ts="${i}" data-s="approved">Approve</button><button class="btn bad sm" data-ts="${i}" data-s="rejected">Return</button></div></td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No timesheets waiting.</div>'}
+  </div>
+  <div class="card"><h2>Who is away soon</h2>
+    ${recent.length ? `<ul class="list">${recent.map(r => `<li class="spread"><span>${esc(nameOf(r.user_id))} · ${esc(r.leave_type)}</span><span class="muted">${fmtShort(r.start_date)}${r.end_date!==r.start_date ? ' – '+fmtShort(r.end_date) : ''}</span></li>`).join('')}</ul>` : '<div class="empty">No approved leave coming up.</div>'}
+  </div>`;
+  el.querySelectorAll('[data-lv]').forEach(b => b.onclick = async () => {
+    try { await q(sb.from('leave_requests').update({ status:b.dataset.s }).eq('id', b.dataset.lv)); toast(b.dataset.s === 'approved' ? 'Leave approved' : 'Leave declined'); route(); } catch(e){ fail(e); }
+  });
+  el.querySelectorAll('[data-ts]').forEach(b => b.onclick = async () => {
+    const ids = g[Number(b.dataset.ts)].rows.map(r => r.id);
+    try { await q(sb.from('timesheets').update({ status:b.dataset.s }).in('id', ids)); toast(b.dataset.s === 'approved' ? 'Timesheet approved' : 'Timesheet returned for correction'); route(); } catch(e){ fail(e); }
+  });
+}
+
+/* ---------- Admin ---------- */
+let adminTab = 'people';
+const DEFAULT_ONBOARDING = [
+  'Sign and return your offer letter',
+  'Add your personal phone and emergency contact in My profile',
+  'Set your own portal password',
+  'Laptop and email set up',
+  'Read the company policies in Documents',
+  'Meet your manager and get your first assignment',
+  'Log your first week in the timesheet',
+];
+async function viewAdmin(el){
+  const tabs = { people:'People', onboarding:'Onboarding', documents:'Documents', projects:'Projects', holidays:'Holidays', announcements:'Announcements', leave:'Leave rules', reports:'Reports' };
+  el.innerHTML = `<div class="head"><div><h1>Admin</h1></div></div>
+    <div class="tabs">${Object.entries(tabs).map(([k,v]) => `<button data-tab="${k}" class="${k===adminTab?'on':''}">${v}</button>`).join('')}</div><div id="adm"><div class="loading">Loading…</div></div>`;
+  el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { adminTab = b.dataset.tab; viewAdmin(el); });
+  await loadRefs();
+  await ADMIN[adminTab]($('#adm'));
+}
+const ADMIN = {
+  async people(el){
+    el.innerHTML = `<div class="notice"><span><b>Adding someone new:</b> in Supabase, open Authentication → Users → Add user, enter their email and a temporary password, and tick Auto Confirm. They appear here straight away. Fill in their details below, then add their onboarding checklist.</span></div>
+    <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Designation</th><th>Role</th><th>Reports to</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
+    ${S.people.map(p => `<tr><td><b>${esc(p.full_name)}</b><div class="small muted">${esc(p.email)}</div></td><td>${esc(p.designation||'—')}</td><td><span class="pill role">${p.role}</span></td><td>${esc(p.manager_id ? nameOf(p.manager_id) : '—')}</td><td>${p.joining_date ? fmt(p.joining_date) : '—'}</td><td>${p.active ? 'Active' : '<span class="muted">Left</span>'}</td>
+      <td><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-edit="${p.id}">Edit</button><button class="btn ghost sm" data-priv="${p.id}">Contacts</button></div></td></tr>`).join('')}</tbody></table></div></div>`;
+    el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editPerson(b.dataset.edit));
+    el.querySelectorAll('[data-priv]').forEach(b => b.onclick = async () => {
+      const p = S.people.find(x => x.id === b.dataset.priv);
+      const pr = (await q(sb.from('profile_private').select('*').eq('user_id', p.id))).at(0) || {};
+      modal(`<h2>${esc(p.full_name)}</h2><table>${[['Personal phone', pr.personal_phone], ['Emergency contact', pr.emergency_contact_name], ['Emergency phone', pr.emergency_contact_phone], ['Address', pr.address]].map(([k,v]) => `<tr><td class="muted">${k}</td><td style="white-space:pre-wrap">${esc(v||'—')}</td></tr>`).join('')}</table><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="x">Close</button></div>`, (m, close) => $('#x',m).onclick = close);
+    });
+  },
+  async onboarding(el){
+    const tasks = await q(sb.from('onboarding_tasks').select('*').order('sort'));
+    const ppl = S.people.filter(p => p.active);
+    el.innerHTML = `<div class="grid g2">${ppl.map(p => { const t = tasks.filter(x => x.user_id === p.id); const done = t.filter(x => x.done).length;
+      return `<div class="card"><div class="card-head"><h3>${esc(p.full_name)}</h3><span class="small muted">${t.length ? `${done} of ${t.length} done` : 'No checklist'}</span></div>
+      ${t.map(x => `<div class="check spread ${x.done?'done':''}"><span>${x.done ? '✓ ' : ''}${esc(x.title)}</span><button class="linkbtn small" data-del="${x.id}">Remove</button></div>`).join('')}
+      <div class="row" style="margin-top:10px">${!t.length ? `<button class="btn sm" data-std="${p.id}">Add standard checklist</button>` : ''}<input type="text" placeholder="Add a task…" data-new="${p.id}" style="flex:1;min-width:160px"></div></div>`; }).join('')}</div>`;
+    el.querySelectorAll('[data-std]').forEach(b => b.onclick = async () => {
+      try { await q(sb.from('onboarding_tasks').insert(DEFAULT_ONBOARDING.map((title, i) => ({ user_id:b.dataset.std, title, sort:i })))); ADMIN.onboarding(el); } catch(e){ fail(e); }
+    });
+    el.querySelectorAll('[data-new]').forEach(i => i.addEventListener('keydown', async e => {
+      if (e.key !== 'Enter' || !i.value.trim()) return;
+      try { await q(sb.from('onboarding_tasks').insert({ user_id:i.dataset.new, title:i.value.trim(), sort:99 })); ADMIN.onboarding(el); } catch(err){ fail(err); }
+    }));
+    el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { try { await q(sb.from('onboarding_tasks').delete().eq('id', b.dataset.del)); ADMIN.onboarding(el); } catch(e){ fail(e); } });
+  },
+  async documents(el){
+    const docs = await q(sb.from('documents').select('*').order('created_at', { ascending:false }));
+    el.innerHTML = `<div class="grid g2"><div class="card"><h2>Upload a document</h2>
+      <div class="field"><label>For</label><select id="dfor"><option value="">Everyone (company policy)</option>${S.people.filter(p=>p.active).map(p => `<option value="${p.id}">${esc(p.full_name)} only</option>`).join('')}</select></div>
+      <div class="field"><label>Category</label><select id="dcat"><option>Payslip</option><option>Offer letter</option><option>Policy</option><option>Other</option></select></div>
+      <div class="field"><label>Title</label><input type="text" id="dtitle" placeholder="e.g. Payslip – November 2026"></div>
+      <div class="field"><label>File (PDF preferred, up to 10 MB)</label><input type="file" id="dfile"></div>
+      <div class="err" id="derr"></div><button class="btn accent" id="dup">Upload</button>
+      <p class="small muted">Payroll and statutory calculations stay with your accountant or payroll service; upload the finished payslip PDFs here.</p></div>
+      <div class="card"><h2>All documents</h2>${docs.length ? `<ul class="list">${docs.map(d => `<li class="spread"><span><b>${esc(d.title)}</b><div class="small muted">${esc(d.category)} · ${d.user_id ? esc(nameOf(d.user_id)) : 'Everyone'} · ${fmt(d.created_at.slice(0,10))}</div></span><span class="row"><button class="btn ghost sm" data-open="${esc(d.storage_path)}">Open</button><button class="btn bad sm" data-rm="${d.id}">Delete</button></span></li>`).join('')}</ul>` : '<div class="empty">No documents yet.</div>'}</div></div>`;
+    $('#dcat').onchange = () => { if ($('#dcat').value === 'Policy') $('#dfor').value = ''; };
+    $('#dup').onclick = async () => {
+      const f = $('#dfile').files[0], title = $('#dtitle').value.trim() || f?.name, uid = $('#dfor').value || null; $('#derr').textContent = '';
+      if (!f) return $('#derr').textContent = 'Choose a file.';
+      if (f.size > 10*1024*1024) return $('#derr').textContent = 'File is larger than 10 MB.';
+      const path = `${uid || 'company'}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_')}`;
+      try { $('#dup').disabled = true;
+        await q(sb.storage.from('documents').upload(path, f, { contentType: f.type || 'application/octet-stream' }));
+        await q(sb.from('documents').insert({ user_id:uid, title, category:$('#dcat').value, storage_path:path }));
+        toast('Uploaded'); ADMIN.documents(el);
+      } catch(e){ $('#derr').textContent = e.message; $('#dup').disabled = false; }
+    };
+    el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openDoc(b.dataset.open));
+    el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      const d = docs.find(x => String(x.id) === b.dataset.rm); if (!confirm(`Delete "${d.title}"? This cannot be undone.`)) return;
+      try { await q(sb.storage.from('documents').remove([d.storage_path])); await q(sb.from('documents').delete().eq('id', d.id)); toast('Deleted'); ADMIN.documents(el); } catch(e){ fail(e); }
+    });
+  },
+  async projects(el){
+    el.innerHTML = `<div class="card"><div class="card-head"><h2>Clients and projects</h2></div>
+      <div class="row" style="margin-bottom:14px"><input type="text" id="pc" placeholder="Client" style="flex:1;min-width:160px"><input type="text" id="pn" placeholder="Project" style="flex:1;min-width:160px"><button class="btn" id="padd">Add</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Client</th><th>Project</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.projects.map(p => `<tr><td>${esc(p.client)}</td><td>${esc(p.name)}</td><td>${p.active ? 'Active' : '<span class="muted">Closed</span>'}</td><td class="num"><button class="linkbtn small" data-tog="${p.id}" data-a="${p.active}">${p.active ? 'Close' : 'Reopen'}</button></td></tr>`).join('')}</tbody></table></div>
+      <p class="small muted">Closed projects stay in reports but can no longer be picked for new hours. Use a generic client name if the client must stay unnamed.</p></div>`;
+    $('#padd').onclick = async () => { const c = $('#pc').value.trim(), n = $('#pn').value.trim(); if (!c || !n) return toast('Enter client and project');
+      try { await q(sb.from('projects').insert({ client:c, name:n })); await loadRefs(); ADMIN.projects(el); } catch(e){ fail(e); } };
+    el.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => { try { await q(sb.from('projects').update({ active: b.dataset.a !== 'true' }).eq('id', b.dataset.tog)); await loadRefs(); ADMIN.projects(el); } catch(e){ fail(e); } });
+  },
+  async holidays(el){
+    el.innerHTML = `<div class="card"><h2>Company holidays</h2>
+      <div class="row" style="margin-bottom:14px"><input type="date" id="hd" style="width:auto"><input type="text" id="hn" placeholder="Holiday name" style="flex:1;min-width:160px"><button class="btn" id="hadd">Add</button></div>
+      ${S.holidays.length ? `<ul class="list">${S.holidays.map(h => `<li class="spread ${h.holiday_date < today() ? 'muted' : ''}"><span>${fmt(h.holiday_date)} · ${esc(h.name)}</span><button class="linkbtn small" data-hd="${h.holiday_date}">Remove</button></li>`).join('')}</ul>` : '<div class="empty">No holidays yet.</div>'}
+      <p class="small muted">Holidays are skipped when leave days are counted.</p></div>`;
+    $('#hadd').onclick = async () => { const d = $('#hd').value, n = $('#hn').value.trim(); if (!d || !n) return toast('Enter a date and name');
+      try { await q(sb.from('holidays').upsert({ holiday_date:d, name:n })); await loadRefs(); ADMIN.holidays(el); } catch(e){ fail(e); } };
+    el.querySelectorAll('[data-hd]').forEach(b => b.onclick = async () => { try { await q(sb.from('holidays').delete().eq('holiday_date', b.dataset.hd)); await loadRefs(); ADMIN.holidays(el); } catch(e){ fail(e); } });
+  },
+  async announcements(el){
+    const ann = await q(sb.from('announcements').select('*').order('created_at', { ascending:false }));
+    el.innerHTML = `<div class="grid g2"><div class="card"><h2>Post an announcement</h2>
+      <div class="field"><label>Title</label><input type="text" id="at"></div><div class="field"><label>Message</label><textarea id="ab" style="min-height:140px"></textarea></div>
+      <button class="btn accent" id="apost">Post to everyone</button></div>
+      <div class="card"><h2>Posted</h2>${ann.length ? `<ul class="list">${ann.map(a => `<li class="spread"><span><b>${esc(a.title)}</b><div class="small muted">${fmt(a.created_at.slice(0,10))}</div></span><button class="linkbtn small" data-ad="${a.id}">Delete</button></li>`).join('')}</ul>` : '<div class="empty">Nothing posted yet.</div>'}</div></div>`;
+    $('#apost').onclick = async () => { const t = $('#at').value.trim(); if (!t) return toast('Add a title');
+      try { await q(sb.from('announcements').insert({ title:t, body:$('#ab').value.trim() })); toast('Posted'); ADMIN.announcements(el); } catch(e){ fail(e); } };
+    el.querySelectorAll('[data-ad]').forEach(b => b.onclick = async () => { if (!confirm('Delete this announcement?')) return; try { await q(sb.from('announcements').delete().eq('id', b.dataset.ad)); ADMIN.announcements(el); } catch(e){ fail(e); } });
+  },
+  async leave(el){
+    el.innerHTML = `<div class="card" style="max-width:560px"><h2>Leave allowance per year</h2>
+      <table><thead><tr><th>Type</th><th class="num">Days per year</th></tr></thead><tbody>
+      ${S.allowances.map(a => `<tr><td>${esc(a.leave_type)}</td><td class="num"><input type="number" step="0.5" min="0" value="${a.days_per_year}" data-lt="${esc(a.leave_type)}" style="width:90px;text-align:right"></td></tr>`).join('')}</tbody></table>
+      <div class="row" style="margin-top:14px"><input type="text" id="nlt" placeholder="New leave type" style="flex:1"><button class="btn ghost" id="addlt">Add type</button><button class="btn accent" id="savelt">Save</button></div>
+      <p class="small muted">Set 0 for types with no fixed allowance, such as unpaid leave. These are starting values; set them to match your leave policy.</p></div>`;
+    $('#savelt').onclick = async () => {
+      try { await q(sb.from('leave_allowances').upsert([...el.querySelectorAll('[data-lt]')].map((i, k) => ({ leave_type:i.dataset.lt, days_per_year:Number(i.value)||0, sort:k })))); await loadRefs(); toast('Saved'); } catch(e){ fail(e); } };
+    $('#addlt').onclick = async () => { const t = $('#nlt').value.trim(); if (!t) return;
+      try { await q(sb.from('leave_allowances').insert({ leave_type:t, days_per_year:0, sort:S.allowances.length })); await loadRefs(); ADMIN.leave(el); } catch(e){ fail(e); } };
+  },
+  async reports(el){
+    const now = new Date(); const mVal = `${now.getFullYear()}-${pad(now.getMonth()+1)}`;
+    el.innerHTML = `<div class="card"><div class="card-head"><h2>Hours by person and project</h2><div class="row"><input type="month" id="rm" value="${mVal}" style="width:auto"><label class="check" style="margin:0"><input type="checkbox" id="rapp"><span>Approved only</span></label><button class="btn ghost sm" id="rcsv">Download CSV</button></div></div><div id="rout" class="loading">Loading…</div></div>
+      <div class="card" style="margin-top:16px"><h2>Leave taken this year</h2><div id="lout" class="loading">Loading…</div></div>`;
+    let lastRows = [];
+    const run = async () => {
+      const [y, m] = $('#rm').value.split('-').map(Number); const from = `${y}-${pad(m)}-01`, to = iso(new Date(y, m, 0));
+      let qq = sb.from('timesheets').select('user_id,project_id,hours,status').gte('work_date', from).lte('work_date', to);
+      if ($('#rapp').checked) qq = qq.eq('status','approved');
+      const rows = await q(qq); const agg = {};
+      rows.forEach(r => { const k = r.user_id + '|' + r.project_id; agg[k] = (agg[k]||0) + Number(r.hours); });
+      lastRows = Object.entries(agg).map(([k,h]) => { const [u,p] = k.split('|'); const pr = S.projects.find(x => x.id === Number(p)); return { person:nameOf(u), client:pr?.client||'', project:pr?.name||'', hours:h }; })
+        .sort((a,b) => a.person.localeCompare(b.person) || a.project.localeCompare(b.project));
+      const total = lastRows.reduce((s,r) => s + r.hours, 0);
+      $('#rout').className = ''; $('#rout').innerHTML = lastRows.length ? `<div class="tbl-wrap"><table><thead><tr><th>Person</th><th>Client</th><th>Project</th><th class="num">Hours</th></tr></thead><tbody>${lastRows.map(r => `<tr><td>${esc(r.person)}</td><td>${esc(r.client)}</td><td>${esc(r.project)}</td><td class="num">${r.hours}</td></tr>`).join('')}<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${total}</b></td></tr></tbody></table></div>` : '<div class="empty">No hours logged for this month.</div>';
+    };
+    $('#rm').onchange = run; $('#rapp').onchange = run; run().catch(fail);
+    $('#rcsv').onclick = () => {
+      const csv = 'Person,Client,Project,Hours\n' + lastRows.map(r => [r.person, r.client, r.project, r.hours].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' })); a.download = `hours-${$('#rm').value}.csv`; a.click();
+    };
+    const y = now.getFullYear();
+    const lv = await q(sb.from('leave_requests').select('user_id,leave_type,days').eq('status','approved').gte('start_date', `${y}-01-01`).lte('start_date', `${y}-12-31`));
+    const types = S.allowances.map(a => a.leave_type);
+    const ppl = S.people.filter(p => p.active);
+    $('#lout').className = ''; $('#lout').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Person</th>${types.map(t => `<th class="num">${esc(t)}</th>`).join('')}</tr></thead><tbody>
+      ${ppl.map(p => `<tr><td>${esc(p.full_name)}</td>${types.map(t => `<td class="num">${lv.filter(r => r.user_id === p.id && r.leave_type === t).reduce((s,r) => s + Number(r.days), 0) || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  },
+};
+
+function editPerson(id){
+  const p = S.people.find(x => x.id === id);
+  modal(`<h2>Edit ${esc(p.full_name || p.email)}</h2>
+    <div class="field"><label>Full name</label><input type="text" id="fn" value="${esc(p.full_name)}"></div>
+    <div class="grid g2"><div class="field"><label>Designation</label><input type="text" id="fd" value="${esc(p.designation)}"></div>
+    <div class="field"><label>Role in portal</label><select id="fr">${['employee','manager','admin'].map(r => `<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+    <div class="grid g2"><div class="field"><label>Reports to</label><select id="fm"><option value="">No one</option>${S.people.filter(x => x.id !== p.id && x.active).map(x => `<option value="${x.id}" ${p.manager_id===x.id?'selected':''}>${esc(x.full_name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Joining date</label><input type="date" id="fj" value="${p.joining_date || ''}"></div></div>
+    <div class="grid g2"><div class="field"><label>Work phone</label><input type="text" id="fp" value="${esc(p.work_phone)}"></div>
+    <div class="field"><label>Location</label><input type="text" id="fl" value="${esc(p.location)}"></div></div>
+    <label class="check"><input type="checkbox" id="fa" ${p.active?'checked':''}><span>Active (untick when someone leaves; this also blocks their access to data)</span></label>
+    <div class="small muted" style="margin:8px 0 14px">Managers approve leave and timesheets for the people who report to them. Admins can do everything.</div>
+    <div class="err" id="ferr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="fc">Cancel</button><button class="btn accent" id="fs">Save</button></div>`,
+  (m, close) => {
+    $('#fc',m).onclick = close;
+    $('#fs',m).onclick = async () => {
+      const u = { full_name:$('#fn',m).value.trim(), designation:$('#fd',m).value.trim(), role:$('#fr',m).value, manager_id:$('#fm',m).value || null, joining_date:$('#fj',m).value || null, work_phone:$('#fp',m).value.trim(), location:$('#fl',m).value.trim(), active:$('#fa',m).checked };
+      if (p.id === S.me.id && (u.role !== 'admin' || !u.active)) return $('#ferr',m).textContent = 'You cannot remove your own admin access here.';
+      try { await q(sb.from('profiles').update(u).eq('id', p.id)); close(); toast('Saved'); await loadRefs(); if (p.id === S.me.id) { $('#meName').textContent = S.me.full_name; } viewAdmin($('#view')); } catch(e){ $('#ferr',m).textContent = e.message; }
+    };
+  });
+}
+</script>
+</body>
