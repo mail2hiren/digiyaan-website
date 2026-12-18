@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
 .side{background:var(--ink);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .side .brand{display:flex;align-items:center;gap:10px;padding:0 10px 20px}
-.side .brand img{height:22px;filter:brightness(0) invert(1)}
+.side .brand img{height:22px}
 .side .brand span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#b8b5bd}
 .nav a{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;color:#d9d7dc;text-decoration:none;font-weight:500}
 .nav a:hover{background:#222027;color:#fff}
@@ -161,7 +161,7 @@ td.num,th.num{text-align:right}
 <!-- App -->
 <div id="app" class="shell hidden">
   <aside class="side">
-    <div class="brand"><img src="logo.png" alt="DigiYaan"><span>Team</span></div>
+    <div class="brand"><img src="../assets/logo-on-dark.png" alt="DigiYaan"><span>Team</span></div>
     <nav class="nav" id="nav"></nav>
     <div class="me"><b id="meName"></b><span id="meRole"></span><br><button id="signOut">Sign out</button></div>
   </aside>

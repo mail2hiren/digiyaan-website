@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DigiYaan Labs</title>
+<meta name="description" content="DigiYaan Labs builds our own AI products: Naad, ambient AI for clinical teams; a learning app for coaching institutes and schools; and a website with a WhatsApp assistant for shops. See a demo on your own business first.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: charcoal hero with the capability cycle, five capability cards, three product cards with prices, a four-step buying strip, burgundy contact band. Same tokens as naad.html. */
+:root{
+  --ink:#141317; --night:#1B1A1F; --burg:#7D0A37; --wine:#5A0727; --hover:#8E1442;
+  --paper:#FFFFFF; --soft:#F6F5F3; --line:#E6E3E1; --text:#19181C; --muted:#5E5B60;
+  --on-dark:#F7F6F5; --on-dark-muted:#A7A3A8; --ok:#8FE3B5;
+  --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --r:18px; --max:1180px; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16.5px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--burg);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,48px);line-height:1.08}
+p{margin:0}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--burg)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:60ch}
+.sec{padding-block:clamp(72px,9vw,120px)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(20,19,23,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.nav img{height:26px;width:auto;display:block}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--on-dark-muted);text-decoration:none;font-size:14.5px;font-weight:500}
+.nav ul a:hover,.nav ul a[aria-current]{color:var(--on-dark)}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:13px 22px;font:600 15px/1 var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .25s,background .25s}
+.btn-main{background:var(--burg);color:#fff}
+.btn-main:hover{background:var(--hover);transform:translateY(-2px)}
+.btn-ghost{color:var(--on-dark);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);transform:translateY(-2px)}
+@media (max-width:880px){.nav ul{display:none}}
+.hero{background:radial-gradient(900px 500px at 80% 10%, rgba(125,10,55,.16), transparent 60%),linear-gradient(180deg,var(--ink),var(--night));color:var(--on-dark)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-block:72px 80px}
+.hero .eyebrow{color:var(--on-dark-muted)}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.04;margin-top:20px}
+.hero h1 span{color:var(--on-dark-muted)}
+.hero .lead{color:var(--on-dark-muted);margin-top:22px}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:500 13.5px/1 var(--body);color:var(--on-dark)}
+.status i{width:8px;height:8px;border-radius:50%;background:#E3B341;box-shadow:0 0 0 4px rgba(227,179,65,.18)}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.phone{justify-self:center;width:min(300px,100%);aspect-ratio:9/17;border-radius:42px;padding:12px;background:linear-gradient(160deg,#2A2830,#16151A);box-shadow:0 40px 80px -30px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.08)}
+.screen{position:relative;height:100%;border-radius:32px;background:#F7F6F5;color:var(--text);padding:26px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.screen .top{display:flex;justify-content:space-between;font:600 12px/1 var(--body);color:var(--muted)}
+.screen .who{font:600 20px/1.2 var(--display)}
+.screen .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:90px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+.wave i{width:4px;border-radius:4px;background:var(--burg);height:14px;animation:wv 1.1s ease-in-out infinite}
+@keyframes wv{50%{height:var(--h)}}
+.rec{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--body);color:var(--burg)}
+.rec b{width:9px;height:9px;border-radius:50%;background:var(--burg);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.step{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:13.5px}
+.step .s{width:16px;height:16px;border-radius:50%;flex:none;border:2px dashed var(--line)}
+.step.done .s{border:0;background:var(--ok);display:grid;place-items:center}
+.step.done .s::after{content:"";width:6px;height:3px;border-left:2px solid #141317;border-bottom:2px solid #141317;transform:translateY(-1px) rotate(-45deg)}
+.step.run .s{border:2px solid var(--line);border-top-color:var(--burg);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tagline{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-block:48px 64px}}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
+.why div{border-top:2px solid var(--burg);padding-top:18px}
+.why h3{font-size:22px}
+.why p{color:var(--muted);margin-top:8px;font-size:15.5px}
+@media (max-width:900px){.why{grid-template-columns:1fr}}
+.roles-sec{background:var(--soft)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.role{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;display:flex;align-items:center;gap:14px;font:600 19px/1.2 var(--display)}
+.role span{width:10px;height:10px;border-radius:50%;background:var(--burg);flex:none}
+@media (max-width:900px){.roles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.roles{grid-template-columns:1fr}}
+.stand{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.facts{display:grid;gap:14px}
+.facts div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.facts b{font:600 12px/1.5 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--burg)}
+@media (max-width:900px){.stand{grid-template-columns:1fr}.facts div{grid-template-columns:1fr;gap:4px}}
+.cta{background:linear-gradient(140deg,var(--burg),var(--wine) 65%,#3A0A1E);color:var(--on-dark)}
+.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.cta h2{max-width:20ch}
+.mail{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 8px 8px 20px}
+.mail span{font:600 18px/1 var(--display);user-select:all}
+.copy{background:#fff;color:var(--burg);border:0;border-radius:999px;padding:10px 16px;font:600 13px/1 var(--body);cursor:pointer}
+footer{background:var(--ink);color:var(--on-dark-muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-block:28px}
+footer img{height:22px;width:auto;display:block}
+footer a{color:var(--on-dark);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ihero .wrap{grid-template-columns:1.15fr .85fr}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.offer{display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:28px 26px;scroll-margin-top:90px}
+.offer .k{font:600 11.5px/1.3 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--burg)}
+.offer h3{font-size:27px}
+.offer p{color:var(--muted);font-size:15.5px}
+.offer .price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line);margin-top:auto}
+.offer .price b{font:600 30px/1 var(--display);color:var(--text);font-variant-numeric:tabular-nums}
+.offer .price span{font-size:14px;color:var(--muted)}
+.offer .deal{font-size:14px;color:var(--text)}
+.offer .deal a{color:var(--burg);font-weight:600;text-decoration:none}
+.offer .deal a:hover{text-decoration:underline}
+.offer .btn{align-self:flex-start;margin-top:4px}
+@media (max-width:980px){.offers{grid-template-columns:1fr}.ihero .wrap{grid-template-columns:1fr}}
+.how-sec{background:var(--soft)}
+.how{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
+.how li{border-top:2px solid var(--burg);padding-top:18px;display:grid;gap:8px;counter-increment:s}
+.how li::before{content:counter(s);font:600 13px/1 var(--body);color:var(--burg)}
+.how b{font:600 21px/1.2 var(--display)}
+.how span{color:var(--muted);font-size:15.5px}
+@media (max-width:900px){.how{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.how{grid-template-columns:1fr}}
+.reach{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.wa{background:#fff;color:var(--burg)}
+.wa:hover{transform:translateY(-2px)}
+.talk-note{margin-top:14px;color:#E6D7DD;font-size:15.5px}
+.cycle{width:min(420px,100%);justify-self:center;display:block}
+.cycle .ring{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-dasharray:6 8}
+.cycle .core{fill:rgba(125,10,55,.35);stroke:rgba(255,255,255,.18)}
+.cycle .n{fill:#26242B;stroke:rgba(255,255,255,.18);transition:fill .2s}
+.cycle a:hover .n,.cycle a:focus-visible .n{fill:var(--burg)}
+.cycle text{fill:var(--on-dark);font:600 17px var(--display);text-anchor:middle}
+.cycle text.c{fill:var(--on-dark-muted);font:500 14px var(--body)}
+.caps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:44px}
+.cap{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--burg);padding-top:18px;scroll-margin-top:90px}
+.cap .k{font:600 11.5px/1.3 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--burg)}
+.cap h3{font-size:22px}
+.cap p{color:var(--muted);font-size:15px}
+.cap .use{font-size:14px}
+.cap .use b{display:block;font:600 11px/1.6 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+.cap .proof{margin-top:auto;color:var(--burg);font-weight:600;font-size:14.5px;text-decoration:none}
+.cap .proof:hover{text-decoration:underline}
+@media (max-width:1100px){.caps{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.caps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.caps{grid-template-columns:1fr}.cycle{width:min(340px,100%)}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" aria-label="DigiYaan home"><img src="assets/logo-on-dark.png" alt="DigiYaan"></a>
+    <ul>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="labs.html" aria-current="page">Labs</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a class="btn btn-main" href="#talk">Ask for a demo</a>
+  </div>
+</header>
+<main>
+<section class="hero ihero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">DigiYaan Labs</span>
+      <h1>AI for the whole cycle of a business. <span>Listen, reach, engage, sell, train.</span></h1>
+      <p class="lead">Labs is where DigiYaan builds products of its own. Each one proves a capability that most organisations need. Together they cover the full cycle, and all of them are built and supported by the same senior team that runs trading systems for global firms.</p>
+      <span class="status"><i></i>Now in pilots · founding offers open</span>
+      <div class="ctas">
+        <a class="btn btn-main" href="#capabilities">See what we build →</a>
+        <a class="btn btn-ghost" href="https://naad.digiyaan.com/demo" target="_blank" rel="noopener">Watch the Naad demo ↗</a>
+      </div>
+    </div>
+    <svg class="cycle" viewBox="0 0 400 400" role="img" aria-label="The cycle of a business: listen, reach, engage, sell, train">
+      <circle cx="200" cy="200" r="150" class="ring"/>
+      <circle cx="200" cy="200" r="70" class="core"/><text x="200" y="194" class="c">Your</text><text x="200" y="216" class="c">organisation</text>
+      <a href="#cap-listen"><circle cx="200.0" cy="50.0" r="44" class="n"/><text x="200.0" y="56.0">Listen</text></a><a href="#cap-reach"><circle cx="342.7" cy="153.6" r="44" class="n"/><text x="342.7" y="159.6">Reach</text></a><a href="#cap-engage"><circle cx="288.2" cy="321.4" r="44" class="n"/><text x="288.2" y="327.4">Engage</text></a><a href="#cap-sell"><circle cx="111.8" cy="321.4" r="44" class="n"/><text x="111.8" y="327.4">Sell</text></a><a href="#cap-train"><circle cx="57.3" cy="153.6" r="44" class="n"/><text x="57.3" y="159.6">Train</text></a>
+    </svg>
+  </div>
+</section>
+
+<section class="sec" id="capabilities">
+  <div class="wrap">
+    <span class="eyebrow">What we build</span>
+    <h2 style="margin-top:16px">Five capabilities. Each one proven in a product.</h2>
+    <p class="lead" style="margin-top:18px">Every organisation listens to its customers, reaches new ones, answers them, sells to them and trains its people. We build AI for each step, and our own products show it working.</p>
+    <div class="caps">
+      <article class="cap" id="cap-listen">
+        <span class="k">01 · Listen</span>
+        <h3>Voice AI</h3>
+        <p>Turns a spoken conversation into a structured written record, so people can give their attention to the person in front of them.</p>
+        <p class="use"><b>Used for</b>Consultations, client calls, site and field visits</p>
+        <a class="proof" href="#naad">Proven in: Naad →</a>
+      </article>
+      <article class="cap" id="cap-reach">
+        <span class="k">02 · Reach</span>
+        <h3>Marketing content</h3>
+        <p>Product brochures, offers and social media posts, written in several languages and designed with AI.</p>
+        <p class="use"><b>Used for</b>Launches, seasonal offers, product updates</p>
+        <a class="proof" href="https://tyohaar.net" target="_blank" rel="noopener">Proven in: Tyohaar ↗</a>
+      </article>
+      <article class="cap" id="cap-engage">
+        <span class="k">03 · Engage</span>
+        <h3>WhatsApp conversations</h3>
+        <p>An assistant on your WhatsApp number that answers questions, shares your catalogue and books appointments, day or night.</p>
+        <p class="use"><b>Used for</b>Customer enquiries, bookings, help desks</p>
+        <a class="proof" href="#shops">Proven in: Website + WhatsApp assistant →</a>
+      </article>
+      <article class="cap" id="cap-sell">
+        <span class="k">04 · Sell</span>
+        <h3>Orders and payments</h3>
+        <p>Takes orders and collects payments and fees online, with a record of every transaction.</p>
+        <p class="use"><b>Used for</b>Shops, institutes, service businesses</p>
+        <a class="proof" href="#lms">Proven in: Learning app · Tyohaar →</a>
+      </article>
+      <article class="cap" id="cap-train">
+        <span class="k">05 · Train</span>
+        <h3>Learning platforms</h3>
+        <p>Courses, tests, live classes, progress tracking and certificates, under your own name.</p>
+        <p class="use"><b>Used for</b>Students, new staff, customer onboarding</p>
+        <a class="proof" href="#lms">Proven in: Learning app →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec how-sec" id="offers">
+  <div class="wrap">
+    <span class="eyebrow">Ready-made products</span>
+    <h2 style="margin-top:16px">Start with a product. One team that answers your call.</h2>
+    <div class="offers">
+      <article class="offer" id="naad">
+        <span class="k">Healthcare · doctors and clinics</span>
+        <h3>Naad</h3>
+        <p>Ambient AI for clinical teams. Naad listens to the consultation and writes up the visit, so the doctor can stay with the patient. It runs on a phone, from the front desk to the pharmacy. Built first for orthopaedics and physiotherapy.</p>
+        <div class="price"><b>Paid pilot</b><span>3 months in your clinic</span></div>
+        <p class="deal"><a href="https://naad.digiyaan.com/demo" target="_blank" rel="noopener">Watch the 7-minute demo film ↗</a> · <a href="naad.html">More about Naad</a></p>
+        <a class="btn btn-main" href="#talk" data-topic="Naad pilot">Pilot Naad →</a>
+      </article>
+      <article class="offer" id="lms">
+        <span class="k">Education · institutes and schools</span>
+        <h3>Your own learning app</h3>
+        <p>Courses, tests, live classes, fee collection and parent updates, under your institute's name. The app is published in your own Play Store account, and we take no commission on your fees.</p>
+        <div class="price"><b>Founding offer</b><span>setup free for the first 10 institutes</span></div>
+        <p class="deal">Ask us for the price for your institute.</p>
+        <a class="btn btn-main" href="#talk" data-topic="Learning app">Ask for a demo →</a>
+      </article>
+      <article class="offer" id="shops">
+        <span class="k">Retail · shops, bakeries, salons</span>
+        <h3>Website + WhatsApp assistant</h3>
+        <p>A website and an assistant on your WhatsApp number that answers questions, shares your menu or prices, takes orders and books appointments, even at night. We show it working on your own business before you pay.</p>
+        <div class="price"><b>₹6,999</b><span>setup + ₹799 a month</span></div>
+        <p class="deal">Half-price setup for the first 20 businesses. Bigger plans for bookings and catalogues, priced after we see your business.</p>
+        <a class="btn btn-main" href="#talk" data-topic="Website and WhatsApp assistant">See it on my business →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <span class="eyebrow">How buying works</span>
+    <h2 style="margin-top:16px">No surprises.</h2>
+    <ol class="how">
+      <li><b>See it first</b><span>A demo on your own institute, clinic or shop, before you decide.</span></li>
+      <li><b>Fixed scope and price</b><span>Written down before we start. No hidden charges later.</span></li>
+      <li><b>Start with an advance</b><span>30–50% to begin, the rest when you go live.</span></li>
+      <li><b>Talk to the builders</b><span>The people who built your system answer when you call.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec cta" id="talk">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:#E6D7DD">Let's talk</span>
+      <h2 style="margin-top:16px">Tell us what you run. We'll show you a demo.</h2>
+      <p class="talk-note" id="topic" hidden></p>
+    </div>
+    <div class="reach">
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" hidden>Message us on WhatsApp ↗</a>
+      <div class="mail"><span id="mail">info@digiyaan.com</span><button class="copy" type="button" id="copy-mail">Copy</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <img src="assets/logo-on-dark.png" alt="DigiYaan">
+    <a href="index.html">← DigiYaan home</a>
+    <span>© <span id="yr">2026</span> DigiYaan Technologies Private Limited</span>
+  </div>
+</footer>
+<script>
+(() => {
+  /* Set the DigiYaan WhatsApp Business number here (country code, digits only, e.g. "9198XXXXXXXX") to show the WhatsApp button. */
+  const WHATSAPP = "919920832771";
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const wa = document.getElementById('wa'), note = document.getElementById('topic');
+  const setTopic = (t) => {
+    note.hidden = !t; note.textContent = t ? 'About: ' + t : '';
+    if (WHATSAPP) { wa.hidden = false; wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hi DigiYaan, I would like a demo' + (t ? ' of: ' + t : '') + '.'); }
+  };
+  setTopic('');
+  document.querySelectorAll('[data-topic]').forEach(a => a.addEventListener('click', () => setTopic(a.dataset.topic)));
+  document.getElementById('copy-mail').addEventListener('click', e => {
+    const b = e.currentTarget, done = () => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); };
+    const sel = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('mail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; };
+    if (navigator.clipboard) navigator.clipboard.writeText('info@digiyaan.com').then(done).catch(sel); else sel();
+  });
+})();
+</script>
+</body>
+</html>
