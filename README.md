@@ -28,3 +28,13 @@ To deploy:
 
 For detailed instructions on uploading to GitHub and GoDaddy, please refer to the `digiyaan_deployment_guide.md` file.
 
+
+## Logo: which file to use
+The rocket's colour depends on the background. Use it like this everywhere: the website, the portal, documents, proposals and social posts.
+
+| Background | File | Rocket | Lettering |
+|---|---|---|---|
+| Black or dark (site menu bar, footers, portal sidebar) | `assets/logo-on-dark.png` | Original pink | White |
+| White or light grey (portal sign-in, documents, invoices) | `assets/logo.png` | Burgundy `#7D0A37`, as on the "Talk to us" button | Black |
+
+Don't put the burgundy rocket on dark grey or the pink rocket on white. Both files are transparent PNGs made from the original `assets/digiyaan_logo.jpeg`.
