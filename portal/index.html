@@ -119,6 +119,18 @@ td.num,th.num{text-align:right}
 .tabs button{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
 
+/* Payslip */
+.modal.wide{max-width:680px}
+.slip h2{margin:0 0 2px} .slip .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px} .slip .top img{height:34px}
+.slip td{padding:7px 10px} .slip .net td{font-weight:700;font-size:16px;border-top:2px solid var(--ink)} .slip .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:14px 0}
+@media (max-width:600px){.slip .cols{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:16mm}
+  html,body{background:#fff!important}
+  body.printing>*:not(.modal-bg){display:none!important}
+  body.printing .modal-bg{position:static;display:block;background:none;padding:0}
+  body.printing .modal{max-width:none;max-height:none;overflow:visible;padding:0;border-radius:0} body.printing .noprint{display:none!important}
+}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
 .modal-bg{position:fixed;inset:0;background:rgba(20,19,23,.45);display:grid;place-items:center;padding:16px;z-index:40}
@@ -361,7 +373,9 @@ async function viewHome(el){
   const first = (S.me.full_name || '').split(' ')[0];
   const leftOf = t => bal.find(b => b.type === t)?.left ?? 0;
 
-  el.innerHTML = `${pwNotice}
+  const hasBank = await q(sb.from('bank_details').select('user_id').eq('user_id', S.me.id)).then(r => r.length > 0, () => true);
+  const bankNotice = hasBank ? '' : `<div class="notice"><span><b>Add your bank details</b> so your salary can be paid.</span><a class="btn sm accent" href="#profile">Add bank details</a></div>`;
+  el.innerHTML = `${pwNotice}${bankNotice}
   <div class="head"><div><h1>Hello, ${esc(first)}</h1><p>${new Date().toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'})}</p></div>
     <div class="row"><a class="btn" href="#timesheet">Log hours</a><a class="btn ghost" href="#leave">Apply for leave</a></div></div>
   <div class="grid g4" style="margin-bottom:16px">
@@ -523,19 +537,189 @@ async function viewTeam(el){
 async function openDoc(path){
   try { const { signedUrl } = await q(sb.storage.from('documents').createSignedUrl(path, 120)); window.open(signedUrl, '_blank', 'noopener'); } catch(e){ fail(e); }
 }
+/* ---------- Payslips ---------- */
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const monthName = m => parse(m).toLocaleDateString('en-IN', { month:'long', year:'numeric' });
+const daysIn = m => { const d = parse(m); return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); };
+const nextMonth = m => { const d = parse(m); return iso(new Date(d.getFullYear(), d.getMonth()+1, 1)); };
+
+/* Share of the month covered from the pay start date, in calendar days */
+function daysFromStart(m, start){
+  const n = daysIn(m), last = `${m.slice(0,8)}${pad(n)}`;
+  return start > last ? 0 : start <= m ? n : n - parse(start).getDate() + 1;
+}
+/* 50% basic, 25% HRA, the rest special allowance, as in the employment contracts */
+function splitPay(setup, days, monthDays){
+  const total = r2(setup.annual_pay / 12 * days / monthDays);
+  if (setup.pay_type === 'contract') return { basic:0, hra:0, special:0, fee:total };
+  const basic = r2(total * .5), hra = r2(total * .25);
+  return { basic, hra, special:r2(total - basic - hra), fee:0 };
+}
+/* Maharashtra profession tax, Schedule I from 1 April 2023 */
+function profTax(rule, gross, m){
+  if (rule === 'none' || gross <= (rule === 'women' ? 25000 : 7500)) return 0;
+  if (rule === 'men' && gross <= 10000) return 175;
+  return parse(m).getMonth() === 1 ? 300 : 200;
+}
+/* Yearly income tax, new regime 2026-27, with the rebate up to 12 lakh and 4% cess. No surcharge. */
+function yearTax(taxable){
+  let tax = 0;
+  [[4e5,8e5,.05],[8e5,12e5,.10],[12e5,16e5,.15],[16e5,20e5,.20],[20e5,24e5,.25],[24e5,Infinity,.30]].forEach(([a,b,r]) => { if (taxable > a) tax += (Math.min(taxable,b) - a) * r; });
+  tax = taxable <= 12e5 ? 0 : Math.min(tax, taxable - 12e5);
+  return tax * 1.04;
+}
+/* Estimated TDS for one month: the year's tax still due, spread over the months left to March */
+function estimateTds(setup, m, gross, extra, doneTds){
+  if (setup.pay_type === 'contract') return { tds:Math.round(gross * .10), income:null };
+  const d = parse(m), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+  let income = Number(setup.other_income) + Number(extra || 0), left = 0;
+  for (let k = `${y}-04-01`; k <= `${y+1}-03-01`; k = nextMonth(k)) {
+    income += k === m ? gross - Number(extra || 0) : setup.annual_pay / 12 * daysFromStart(k, setup.pay_start) / daysIn(k);
+    if (k >= m) left++;
+  }
+  const due = yearTax(Math.max(0, income - 75000)) - Number(setup.other_tds) - doneTds;
+  return { tds:Math.max(0, Math.round(due / left)), income };
+}
+function slipHtml(p){
+  const c = p.pay_type === 'contract';
+  const line = (k, v, note) => Number(v) ? `<tr><td>${k}${note ? `<div class="small muted">${esc(note)}</div>` : ''}</td><td class="num">${inr(v)}</td></tr>` : '';
+  const ded = Number(p.prof_tax) + Number(p.tds) + Number(p.other_ded);
+  return `<div class="slip"><div class="top"><div><h2>${c ? 'Payment statement' : 'Payslip'}</h2><div>${monthName(p.month)}</div></div><img src="logo.png" alt="DigiYaan"></div>
+    <div class="small muted" style="margin-bottom:12px"><b>${esc(p.company_name)}</b><br>${esc(p.company_address)}</div>
+    <table><tr><td class="muted">Name</td><td>${esc(p.person_name)}</td><td class="muted">Designation</td><td>${esc(p.designation || '—')}</td></tr>
+    <tr><td class="muted">Days paid</td><td>${Number(p.paid_days)} of ${p.month_days}</td><td class="muted">Bank account</td><td>${p.bank_last4 ? 'Ending ' + esc(p.bank_last4) : '—'}</td></tr></table>
+    <div class="cols"><table><thead><tr><th>Earnings</th><th class="num">Amount</th></tr></thead><tbody>${line('Basic', p.basic)}${line('House rent allowance', p.hra)}${line('Special allowance', p.special)}${line('Fee', p.fee)}${line('Other payment', p.extra, p.extra_note)}<tr><td><b>Total earnings</b></td><td class="num"><b>${inr(p.gross)}</b></td></tr></tbody></table>
+    <table><thead><tr><th>Deductions</th><th class="num">Amount</th></tr></thead><tbody>${line('Professional tax', p.prof_tax)}${line('Income tax (TDS)', p.tds)}${line('Other deduction', p.other_ded, p.other_note)}<tr><td><b>Total deductions</b></td><td class="num"><b>${inr(ded)}</b></td></tr></tbody></table></div>
+    <table><tr class="net"><td>Net pay</td><td class="num">${inr(p.net)}</td></tr></table>
+    <p class="small muted">Computer-generated. No signature needed.</p></div>`;
+}
+function showSlip(p){
+  modal(`${slipHtml(p)}<div class="row noprint" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="sx">Close</button><button class="btn accent" id="sp">Print or save as PDF</button></div>`, (m, close) => {
+    $('.modal',m).classList.add('wide');
+    $('#sx',m).onclick = close;
+    $('#sp',m).onclick = () => {
+      const t = document.title; document.title = `DigiYaan ${p.pay_type === 'contract' ? 'payment statement' : 'payslip'} ${monthName(p.month)} - ${p.person_name}`;
+      document.body.classList.add('printing');
+      window.addEventListener('afterprint', () => { document.title = t; document.body.classList.remove('printing'); }, { once:true });
+      window.print();
+    };
+  });
+}
+function editPay(person, setup, done){
+  modal(`<h2>Pay for ${esc(person.full_name)}</h2>
+    <div class="grid g2"><div class="field"><label for="yt">Paid as</label><select id="yt"><option value="salary">Employee (salary)</option><option value="contract" ${setup?.pay_type === 'contract' ? 'selected' : ''}>Contractor (fee)</option></select></div>
+    <div class="field"><label for="ya">Yearly pay (₹)</label><input type="number" id="ya" min="1" step="0.01" value="${setup ? Number(setup.annual_pay) : ''}"></div></div>
+    <div class="grid g2"><div class="field"><label for="ys">Pay starts on</label><input type="date" id="ys" value="${setup?.pay_start || person.joining_date || ''}"></div>
+    <div class="field"><label for="yp">Professional tax rule</label><select id="yp">${[['','Choose…'],['men','Men'],['women','Women (nil up to ₹25,000 a month)'],['none','Do not deduct']].map(([v,l]) => `<option value="${v}" ${v === (setup?.pt_rule || '') ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="grid g2"><div class="field"><label for="yo">Salary from a previous job, April 2026 onwards (₹)</label><input type="number" id="yo" min="0" step="0.01" value="${Number(setup?.other_income || 0)}"></div>
+    <div class="field"><label for="yd">Income tax already deducted this tax year (₹)</label><input type="number" id="yd" min="0" step="0.01" value="${Number(setup?.other_tds || 0)}"></div></div>
+    <p class="small muted">Ask the person for the last two; they affect income tax. Only admins can see this page.</p>
+    <div class="err" id="yerr"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="yc">Cancel</button><button class="btn accent" id="yv">Save</button></div>`, (m, close) => {
+    $('#yc',m).onclick = close;
+    $('#yv',m).onclick = async () => {
+      const r = { user_id:person.id, pay_type:$('#yt',m).value, annual_pay:Number($('#ya',m).value), pay_start:$('#ys',m).value, pt_rule:$('#yt',m).value === 'contract' ? 'none' : $('#yp',m).value, other_income:Number($('#yo',m).value || 0), other_tds:Number($('#yd',m).value || 0), updated_at:new Date().toISOString() };
+      if (!(r.annual_pay > 0)) return $('#yerr',m).textContent = 'Enter the yearly pay.';
+      if (!r.pay_start) return $('#yerr',m).textContent = 'Enter the date pay starts.';
+      if (!r.pt_rule) return $('#yerr',m).textContent = 'Choose the professional tax rule.';
+      try { await q(sb.from('pay_setup').upsert(r)); close(); toast('Saved'); done(); } catch(e){ $('#yerr',m).textContent = e.message; }
+    };
+  });
+}
+function editSlip({ person, setup, slip, month, bank, company, unpaid, doneTds, done }){
+  const n = daysIn(month), c = setup.pay_type === 'contract';
+  const days0 = slip ? Number(slip.paid_days) : Math.max(0, daysFromStart(month, setup.pay_start) - unpaid);
+  modal(`<h2>${monthName(month)}: ${esc(person.full_name)}</h2>
+    <div class="grid g2"><div class="field"><label for="zd">Days paid (of ${n})</label><input type="number" id="zd" min="0" max="${n}" step="0.5" value="${days0}"></div>
+    <div class="field"><label>${c ? 'Fee' : 'Salary'} for these days</label><div id="zs" style="padding:9px 0;font-weight:600"></div></div></div>
+    ${unpaid && !slip ? `<p class="small muted">${unpaid} unpaid leave day(s) already taken off.</p>` : ''}
+    <div class="grid g2"><div class="field"><label for="ze">Other payment, e.g. arrears (₹)</label><input type="number" id="ze" min="0" step="0.01" value="${Number(slip?.extra || 0)}"></div>
+    <div class="field"><label for="zn">What it is for</label><input type="text" id="zn" value="${esc(slip?.extra_note)}"></div></div>
+    <div class="grid g2"><div class="field"><label for="zp">Professional tax (₹)</label><input type="number" id="zp" min="0" step="0.01"></div>
+    <div class="field"><label for="zt">Income tax, TDS (₹)</label><input type="number" id="zt" min="0" step="0.01"></div></div>
+    <div class="small muted" id="zh" style="margin:-4px 0 14px"></div>
+    <div class="grid g2"><div class="field"><label for="zo">Other deduction (₹)</label><input type="number" id="zo" min="0" step="0.01" value="${Number(slip?.other_ded || 0)}"></div>
+    <div class="field"><label for="zm">What it is for</label><input type="text" id="zm" value="${esc(slip?.other_note)}"></div></div>
+    <div class="spread" style="border-top:1px solid var(--line);padding-top:12px"><b>Net pay</b><b id="zz"></b></div>
+    <div class="err" id="zerr"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="zc">Cancel</button><button class="btn accent" id="zv">Save draft</button></div>`, (m, close) => {
+    const v = id => Number($(id,m).value || 0), touched = { zp:!!slip, zt:!!slip };
+    if (slip) { $('#zp',m).value = Number(slip.prof_tax); $('#zt',m).value = Number(slip.tds); }
+    const calc = () => {
+      const parts = splitPay(setup, v('#zd'), n), base = r2(parts.basic + parts.hra + parts.special + parts.fee), gross = r2(base + v('#ze'));
+      if (!touched.zp) $('#zp',m).value = c ? 0 : profTax(setup.pt_rule, gross, month);
+      const est = estimateTds(setup, month, gross, v('#ze'), doneTds);
+      if (!touched.zt) $('#zt',m).value = est.tds;
+      $('#zs',m).textContent = inr(base);
+      $('#zh',m).textContent = c ? `TDS estimate: ${inr(est.tds)}, at 10% for professional fees. Some technical services are 2%. Confirm with a CA.`
+        : `TDS estimate: ${inr(est.tds)} a month, on expected income of ${inr(est.income)} this tax year (new tax regime).${est.income > 50e5 ? ' Surcharge is not included.' : ''} Confirm with a CA.`;
+      const net = r2(gross - v('#zp') - v('#zt') - v('#zo')); $('#zz',m).textContent = inr(net);
+      return { parts, net };
+    };
+    $('#zp',m).addEventListener('input', () => touched.zp = true); $('#zt',m).addEventListener('input', () => touched.zt = true);
+    m.addEventListener('input', calc); calc();
+    $('#zc',m).onclick = close;
+    $('#zv',m).onclick = async () => {
+      const { parts, net } = calc(), err = t => { $('#zerr',m).textContent = t; };
+      if (v('#zd') < 0 || v('#zd') > n) return err(`Days paid should be between 0 and ${n}.`);
+      if (['#ze','#zp','#zt','#zo'].some(id => v(id) < 0)) return err('Amounts cannot be negative.');
+      if (net < 0) return err('Deductions are more than the pay.');
+      if (v('#ze') && !$('#zn',m).value.trim()) return err('Say what the other payment is for.');
+      if (v('#zo') && !$('#zm',m).value.trim()) return err('Say what the other deduction is for.');
+      const r = { user_id:person.id, month, pay_type:setup.pay_type, person_name:person.full_name, designation:person.designation || '', company_name:company.name, company_address:company.address, bank_last4:bank ? bank.account_number.slice(-4) : '', month_days:n, paid_days:v('#zd'), ...parts, extra:v('#ze'), extra_note:$('#zn',m).value.trim(), prof_tax:v('#zp'), tds:v('#zt'), other_ded:v('#zo'), other_note:$('#zm',m).value.trim(), status:'draft' };
+      try { await q(slip ? sb.from('payslips').update(r).eq('id', slip.id) : sb.from('payslips').insert(r)); close(); toast('Draft saved'); done(); } catch(e){ err(e.message); }
+    };
+  });
+}
+
 async function viewDocuments(el){
   const docs = await q(sb.from('documents').select('*').or(`user_id.is.null,user_id.eq.${S.me.id}`).order('created_at', { ascending:false }));
   const mine = docs.filter(d => d.user_id), company = docs.filter(d => !d.user_id);
+  const slips = await q(sb.from('payslips').select('*').eq('user_id', S.me.id).eq('status', 'issued').order('month', { ascending:false }));
   const list = arr => arr.length ? `<ul class="list">${arr.map(d => `<li class="spread"><span><b>${esc(d.title)}</b><div class="small muted">${esc(d.category)} · ${fmt(d.created_at.slice(0,10))}</div></span><button class="btn ghost sm" data-path="${esc(d.storage_path)}">Open</button></li>`).join('')}</ul>` : '<div class="empty">Nothing here yet.</div>';
   el.innerHTML = `<div class="head"><div><h1>Documents</h1><p>Your personal documents are visible only to you and the admin.</p></div></div>
-  <div class="grid g2"><div class="card"><h2>My documents</h2><p class="small muted" style="margin-top:-6px">Payslips, offer letter and other papers shared with you.</p>${list(mine)}</div>
-  <div class="card"><h2>Company policies</h2>${list(company)}</div></div>`;
+  <div class="grid g2"><div class="card"><h2>My documents</h2><p class="small muted" style="margin-top:-6px">Offer letter and other papers shared with you.</p>${list(mine)}</div>
+  <div class="grid" style="align-content:start"><div class="card"><h2>My payslips</h2>${slips.length ? `<ul class="list">${slips.map(p => `<li class="spread"><b>${monthName(p.month)}</b><button class="btn ghost sm" data-slip="${p.id}">Open</button></li>`).join('')}</ul>` : '<div class="empty">Nothing here yet.</div>'}</div>
+  <div class="card"><h2>Company policies</h2>${list(company)}</div></div></div>`;
+  el.querySelectorAll('[data-slip]').forEach(b => b.onclick = () => showSlip(slips.find(p => String(p.id) === b.dataset.slip)));
   el.querySelectorAll('[data-path]').forEach(b => b.onclick = () => openDoc(b.dataset.path));
 }
 
 /* ---------- My profile ---------- */
+const maskAcc = n => '•••• ' + String(n).slice(-4);
+function editBank(b){
+  modal(`<h2>${b ? 'Change' : 'Add'} bank details</h2>
+    <div class="field"><label for="bh">Account holder name (as in the bank)</label><input type="text" id="bh" autocomplete="off" value="${esc(b?.account_holder || S.me.full_name)}"></div>
+    <div class="field"><label for="bb">Bank name</label><input type="text" id="bb" autocomplete="off" value="${esc(b?.bank_name)}"></div>
+    <div class="grid g2"><div class="field"><label for="ba">Account number</label><input type="text" inputmode="numeric" id="ba" autocomplete="off"></div>
+    <div class="field"><label for="ba2">Repeat account number</label><input type="text" inputmode="numeric" id="ba2" autocomplete="off"></div></div>
+    <div class="grid g2"><div class="field"><label for="bi">IFSC code</label><input type="text" id="bi" maxlength="11" autocomplete="off" placeholder="e.g. ABCD0123456" style="text-transform:uppercase" value="${esc(b?.ifsc)}"></div>
+    <div class="field"><label for="bt">Account type</label><select id="bt">${['Savings','Salary','Current'].map(t => `<option ${t === b?.account_type ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <p class="small muted">Copy the number and IFSC from your passbook or bank app. A wrong number can send your salary to someone else.</p>
+    <div class="err" id="berr"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="bc">Cancel</button><button class="btn accent" id="bs">Save</button></div>`,
+  (m, close) => {
+    $('#bc',m).onclick = close;
+    $('#bs',m).onclick = async () => {
+      const err = t => { $('#berr',m).textContent = t; }; err('');
+      const acc = $('#ba',m).value.replace(/[\s-]/g,''), acc2 = $('#ba2',m).value.replace(/[\s-]/g,'');
+      const r = { account_holder:$('#bh',m).value.trim(), bank_name:$('#bb',m).value.trim(), account_number:acc, ifsc:$('#bi',m).value.trim().toUpperCase(), account_type:$('#bt',m).value };
+      if (r.account_holder.length < 2) return err('Enter the account holder name.');
+      if (r.bank_name.length < 2) return err('Enter the bank name.');
+      if (!/^\d{9,18}$/.test(acc)) return err('The account number should be 9 to 18 digits.');
+      if (acc !== acc2) return err('The two account numbers do not match.');
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(r.ifsc)) return err('The IFSC code should be 11 characters: 4 letters, a zero, then 6 letters or digits.');
+      $('#bs',m).disabled = true;
+      try { await q(b ? sb.from('bank_details').update(r).eq('user_id', S.me.id) : sb.from('bank_details').insert({ user_id:S.me.id, ...r })); close(); toast('Bank details saved'); route(); }
+      catch(e){ err(e.message); $('#bs',m).disabled = false; }
+    };
+  });
+}
 async function viewProfile(el){
-  const priv = (await q(sb.from('profile_private').select('*').eq('user_id', S.me.id))).at(0) || {};
+  const [privRows, bankRows] = await Promise.all([
+    q(sb.from('profile_private').select('*').eq('user_id', S.me.id)),
+    q(sb.from('bank_details').select('*').eq('user_id', S.me.id)),
+  ]);
+  const priv = privRows.at(0) || {}, bank = bankRows.at(0);
   const m = S.me;
   el.innerHTML = `<div class="head"><div><h1>My profile</h1><p>Work details are kept up to date by the admin. Tell them if something is wrong.</p></div></div>
   <div class="grid g2">
@@ -549,6 +733,10 @@ async function viewProfile(el){
         <div class="field"><label>Emergency contact phone</label><input type="text" id="ep" value="${esc(priv.emergency_contact_phone)}"></div></div>
         <div class="field"><label>Address</label><textarea id="ad">${esc(priv.address)}</textarea></div>
         <button class="btn" id="savePriv">Save</button></div>
+      <div class="card"><h2>Bank details for salary</h2><p class="small muted" style="margin-top:-6px">Only you and the admin can see this. Never share your PIN, OTP or card details.</p>
+        ${bank ? `<table>${[['Account holder', bank.account_holder], ['Bank', bank.bank_name], ['Account number', maskAcc(bank.account_number)], ['IFSC', bank.ifsc], ['Account type', bank.account_type]].map(([k,v]) => `<tr><td class="muted" style="width:40%">${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+          <p class="small muted">${bank.checked_at ? 'Checked by the admin.' : 'Saved. Waiting for the admin to check.'}</p>` : '<p>Add your account so your salary can be paid.</p>'}
+        <button class="btn ${bank ? 'ghost' : 'accent'}" id="editBank">${bank ? 'Change bank details' : 'Add bank details'}</button></div>
       <div class="card"><h2>Change password</h2>
         <div class="field"><label>New password (at least 8 characters)</label><input type="password" id="np1" autocomplete="new-password"></div>
         <div class="field"><label>Repeat new password</label><input type="password" id="np2" autocomplete="new-password"></div>
@@ -558,6 +746,7 @@ async function viewProfile(el){
     try { await q(sb.from('profile_private').upsert({ user_id:S.me.id, personal_phone:$('#pp').value.trim(), emergency_contact_name:$('#en').value.trim(), emergency_contact_phone:$('#ep').value.trim(), address:$('#ad').value.trim(), updated_at:new Date().toISOString() })); toast('Saved'); }
     catch(e){ fail(e); }
   };
+  $('#editBank').onclick = () => editBank(bank);
   $('#savePw').onclick = async () => {
     const a = $('#np1').value, b = $('#np2').value; $('#pwErr').textContent = '';
     if (a.length < 8) return $('#pwErr').textContent = 'Use at least 8 characters.';
@@ -609,7 +798,7 @@ async function viewApprovals(el){
 }
 
 /* ---------- Admin ---------- */
-let adminTab = 'people';
+let adminTab = 'people', payMonth = '';
 const DEFAULT_ONBOARDING = [
   'Sign and return your offer letter',
   'Add your personal phone and emergency contact in My profile',
@@ -620,7 +809,7 @@ const DEFAULT_ONBOARDING = [
   'Log your first week in the timesheet',
 ];
 async function viewAdmin(el){
-  const tabs = { people:'People', onboarding:'Onboarding', documents:'Documents', projects:'Projects', holidays:'Holidays', announcements:'Announcements', leave:'Leave rules', reports:'Reports' };
+  const tabs = { people:'People', bank:'Bank details', payslips:'Payslips', onboarding:'Onboarding', documents:'Documents', projects:'Projects', holidays:'Holidays', announcements:'Announcements', leave:'Leave rules', reports:'Reports' };
   el.innerHTML = `<div class="head"><div><h1>Admin</h1></div></div>
     <div class="tabs">${Object.entries(tabs).map(([k,v]) => `<button data-tab="${k}" class="${k===adminTab?'on':''}">${v}</button>`).join('')}</div><div id="adm"><div class="loading">Loading…</div></div>`;
   el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { adminTab = b.dataset.tab; viewAdmin(el); });
@@ -638,6 +827,67 @@ const ADMIN = {
       const p = S.people.find(x => x.id === b.dataset.priv);
       const pr = (await q(sb.from('profile_private').select('*').eq('user_id', p.id))).at(0) || {};
       modal(`<h2>${esc(p.full_name)}</h2><table>${[['Personal phone', pr.personal_phone], ['Emergency contact', pr.emergency_contact_name], ['Emergency phone', pr.emergency_contact_phone], ['Address', pr.address]].map(([k,v]) => `<tr><td class="muted">${k}</td><td style="white-space:pre-wrap">${esc(v||'—')}</td></tr>`).join('')}</table><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="x">Close</button></div>`, (m, close) => $('#x',m).onclick = close);
+    });
+  },
+  async bank(el){
+    const rows = await q(sb.from('bank_details').select('*')), ppl = S.people.filter(p => p.active);
+    const missing = ppl.filter(p => !rows.some(r => r.user_id === p.id));
+    const when = t => new Date(t).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit' });
+    el.innerHTML = `<div class="notice"><span><b>Before you pay a new or changed account,</b> phone the person on a number you already know and confirm the last 4 digits. Then mark it checked. If they change anything later, the mark is removed.</span></div>
+    <div class="card"><div class="card-head"><h2>Bank details for salary</h2><span class="small muted">${ppl.length - missing.length} of ${ppl.length} added</span></div>
+      ${missing.length ? `<p><b>Still missing:</b> ${missing.map(p => esc(p.full_name)).join(', ')}</p>` : ''}
+      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Account holder</th><th>Bank</th><th>Account number</th><th>IFSC</th><th>Last changed</th><th>Status</th><th></th></tr></thead><tbody>
+      ${ppl.filter(p => !missing.includes(p)).map(p => { const r = rows.find(x => x.user_id === p.id);
+        return `<tr><td><b>${esc(p.full_name)}</b></td><td>${esc(r.account_holder)}</td><td>${esc(r.bank_name)}<div class="small muted">${esc(r.account_type)}</div></td><td style="white-space:nowrap">${esc(r.account_number)}</td><td>${esc(r.ifsc)}</td><td>${when(r.updated_at)}</td><td><span class="pill ${r.checked_at ? 'approved' : 'pending'}">${r.checked_at ? 'checked' : 'to check'}</span></td>
+        <td><button class="btn ${r.checked_at ? 'ghost' : 'ok'} sm" data-chk="${r.user_id}" data-on="${r.checked_at ? '' : '1'}" data-ver="${esc(r.updated_at)}">${r.checked_at ? 'Undo' : 'Mark checked'}</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="muted">Nobody has added bank details yet.</td></tr>'}</tbody></table></div></div>`;
+    el.querySelectorAll('[data-chk]').forEach(b => b.onclick = async () => {
+      try {
+        // Only marks the version on screen: if the person changed it meanwhile, nothing is updated.
+        const done = await q(sb.from('bank_details').update({ checked_at: b.dataset.on ? new Date().toISOString() : null }).eq('user_id', b.dataset.chk).eq('updated_at', b.dataset.ver).select('user_id'));
+        toast(done.length ? 'Saved' : 'These details have just changed. Please look again.'); ADMIN.bank(el);
+      } catch(e){ fail(e); }
+    });
+  },
+  async payslips(el){
+    const now = new Date(); payMonth ||= `${now.getFullYear()}-${pad(now.getMonth()+1)}-01`;
+    const month = payMonth, d = parse(month), fy = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1, last = `${month.slice(0,8)}${pad(daysIn(month))}`;
+    const [setups, slips, banks, companies, leave] = await Promise.all([
+      q(sb.from('pay_setup').select('*')),
+      q(sb.from('payslips').select('*').gte('month', `${fy}-04-01`).lte('month', `${fy+1}-03-01`)),
+      q(sb.from('bank_details').select('*')),
+      q(sb.from('payroll_company').select('*')),
+      q(sb.from('leave_requests').select('user_id,leave_type,start_date,end_date,days').eq('status','approved').eq('leave_type','Unpaid').lte('start_date', last).gte('end_date', month)),
+    ]);
+    if (month !== payMonth) return;
+    const company = companies.at(0) || { name:'', address:'' }, slipOf = id => slips.find(s => s.user_id === id && s.month === month);
+    const ppl = S.people.filter(p => p.active || slipOf(p.id)), again = () => ADMIN.payslips(el);
+    const total = slips.filter(s => s.month === month).reduce((t, s) => t + Number(s.net), 0);
+    const row = p => {
+      const setup = setups.find(x => x.user_id === p.id), s = slipOf(p.id), b = banks.find(x => x.user_id === p.id);
+      return `<tr><td><b>${esc(p.full_name)}</b></td><td class="num">${s ? inr(s.gross) : '—'}</td><td class="num">${s ? inr(r2(s.gross - s.net)) : '—'}</td><td class="num"><b>${s ? inr(s.net) : '—'}</b></td>
+        <td>${b ? (b.checked_at ? 'Checked' : 'To check') : '<span class="muted">Missing</span>'}</td><td>${s ? `<span class="pill ${s.status === 'issued' ? 'approved' : 'pending'}">${s.status}</span>` : setup ? '<span class="muted">Not made</span>' : '<span class="muted">Pay not set</span>'}</td>
+        <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${s?.status !== 'issued' ? `<button class="btn ghost sm" data-pay="${p.id}">${setup ? 'Pay' : 'Set pay'}</button>` : ''}
+        ${setup && s?.status !== 'issued' ? `<button class="btn ${s ? 'ghost' : ''} sm" data-make="${p.id}">${s ? 'Edit' : 'Create'}</button>` : ''}${s ? `<button class="btn ghost sm" data-view="${p.id}">View</button><button class="btn ${s.status === 'issued' ? 'ghost' : 'ok'} sm" data-issue="${p.id}">${s.status === 'issued' ? 'Withdraw' : 'Issue'}</button>` : ''}</div></td></tr>`;
+    };
+    el.innerHTML = `<div class="card"><div class="card-head"><h2>Payslips</h2><input type="month" id="pm" aria-label="Month" value="${month.slice(0,7)}" style="width:auto"></div>
+      <p class="small muted">Set each person's pay once. Then every month: Create, check the numbers, transfer the money from your bank, and Issue. Staff see a payslip only after you issue it.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="num">Earnings</th><th class="num">Deductions</th><th class="num">Net pay</th><th>Bank</th><th>Status</th><th></th></tr></thead><tbody>${ppl.map(row).join('')}
+      <tr><td colspan="3"><b>Total to pay</b></td><td class="num"><b>${inr(total)}</b></td><td colspan="3"></td></tr></tbody></table></div>
+      <div class="field" style="margin-top:18px"><label for="pa">Company address shown on payslips</label><div class="row"><input type="text" id="pa" value="${esc(company.address)}" style="flex:1;min-width:200px"><button class="btn ghost" id="pas">Save</button></div></div></div>`;
+    $('#pm').onchange = e => { if (e.target.value) { payMonth = e.target.value + '-01'; again(); } };
+    $('#pas').onclick = async () => { try { await q(sb.from('payroll_company').update({ address:$('#pa').value.trim() }).eq('id', 1)); toast('Saved'); again(); } catch(e){ fail(e); } };
+    const person = id => S.people.find(p => p.id === id);
+    el.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => editPay(person(b.dataset.pay), setups.find(x => x.user_id === b.dataset.pay), again));
+    el.querySelectorAll('[data-view]').forEach(b => b.onclick = () => showSlip(slipOf(b.dataset.view)));
+    el.querySelectorAll('[data-make]').forEach(b => b.onclick = () => {
+      const id = b.dataset.make;
+      const unpaid = leave.filter(l => l.user_id === id).reduce((t, l) => t + (Number(l.days) < 1 ? Number(l.days) : workingDays(l.start_date < month ? month : l.start_date, l.end_date > last ? last : l.end_date)), 0);
+      editSlip({ person:person(id), setup:setups.find(x => x.user_id === id), slip:slipOf(id), month, bank:banks.find(x => x.user_id === id), company, unpaid, doneTds:slips.filter(s => s.user_id === id && s.month < month).reduce((t, s) => t + Number(s.tds), 0), done:again });
+    });
+    el.querySelectorAll('[data-issue]').forEach(b => b.onclick = async () => {
+      const s = slipOf(b.dataset.issue), out = s.status !== 'issued';
+      if (!confirm(out ? `Issue the ${monthName(month)} payslip to ${s.person_name}? They will be able to see it.` : `Withdraw this payslip? ${s.person_name} will no longer see it until you issue it again.`)) return;
+      try { await q(sb.from('payslips').update({ status: out ? 'issued' : 'draft' }).eq('id', s.id)); toast(out ? 'Issued' : 'Withdrawn'); again(); } catch(e){ fail(e); }
     });
   },
   async onboarding(el){
@@ -664,7 +914,7 @@ const ADMIN = {
       <div class="field"><label>Title</label><input type="text" id="dtitle" placeholder="e.g. Payslip – November 2026"></div>
       <div class="field"><label>File (PDF preferred, up to 10 MB)</label><input type="file" id="dfile"></div>
       <div class="err" id="derr"></div><button class="btn accent" id="dup">Upload</button>
-      <p class="small muted">Payroll and statutory calculations stay with your accountant or payroll service; upload the finished payslip PDFs here.</p></div>
+      <p class="small muted">Make monthly payslips in the Payslips tab. Use this page for other papers.</p></div>
       <div class="card"><h2>All documents</h2>${docs.length ? `<ul class="list">${docs.map(d => `<li class="spread"><span><b>${esc(d.title)}</b><div class="small muted">${esc(d.category)} · ${d.user_id ? esc(nameOf(d.user_id)) : 'Everyone'} · ${fmt(d.created_at.slice(0,10))}</div></span><span class="row"><button class="btn ghost sm" data-open="${esc(d.storage_path)}">Open</button><button class="btn bad sm" data-rm="${d.id}">Delete</button></span></li>`).join('')}</ul>` : '<div class="empty">No documents yet.</div>'}</div></div>`;
     $('#dcat').onchange = () => { if ($('#dcat').value === 'Policy') $('#dfor').value = ''; };
     $('#dup').onclick = async () => {
